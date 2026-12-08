@@ -55,7 +55,10 @@ describe("ZeroOut Frontend", () => {
     );
 
     render(
-      <MemoryRouter initialEntries={["/simulator?facility=f1&medicine=m1&name=Amoxicillin%20500mg"]}>
+      <MemoryRouter
+        initialEntries={["/simulator?facility=f1&medicine=m1&name=Amoxicillin%20500mg"]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <SimulatorPage />
       </MemoryRouter>
     );
