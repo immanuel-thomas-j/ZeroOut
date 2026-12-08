@@ -29,3 +29,14 @@ app.add_middleware(
 )
 
 app.include_router(v1_router)
+
+
+@app.api_route("/", methods=["GET", "HEAD"])
+def root():
+    """Root health endpoint for Render/cloud platform probes."""
+    return {
+        "status": "ok",
+        "service": "ZeroOut",
+        "health": "/api/v1/health",
+        "docs": "/docs",
+    }
