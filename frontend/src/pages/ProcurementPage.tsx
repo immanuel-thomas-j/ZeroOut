@@ -39,24 +39,24 @@ export const ProcurementPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">SKUs Requiring Procurement</div>
-          <div className="text-2xl font-bold text-[#172B36] mt-1">
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">SKUs Requiring Procurement</div>
+          <div className="text-2xl font-bold text-[#123047] mt-1">
             {plan.filter((r) => r.recommended_order_qty > 0).length}
           </div>
         </div>
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">Estimated Procurement Spend</div>
-          <div className="text-2xl font-bold text-[#3569A8] mt-1">${totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">Estimated Procurement Spend</div>
+          <div className="text-2xl font-bold text-[#2B649A] mt-1">${totalCost.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
         </div>
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">Units Avoided via Redistribution</div>
-          <div className="text-2xl font-bold text-[#126B68] mt-1">{avoidedUnits.toLocaleString()}</div>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">Units Avoided via Redistribution</div>
+          <div className="text-2xl font-bold text-[#087E78] mt-1">{avoidedUnits.toLocaleString()}</div>
         </div>
       </div>
 
       {feedback && (
-        <div className="p-3 rounded-md bg-[#E5F2EF] border border-[#C4E1DA] text-xs text-[#126B68]">
+        <div className="p-3 rounded-md bg-[#E7F4F1] border border-[#C4E1DA] text-xs text-[#087E78]">
           {feedback}
         </div>
       )}
@@ -64,10 +64,10 @@ export const ProcurementPage: React.FC = () => {
       {loading ? (
         <TableSkeleton rows={7} cols={8} />
       ) : (
-      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+            <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
               <tr>
                 <th className="px-4 py-3 font-medium">Medicine & Facility</th>
                 <th className="px-4 py-3 font-medium">Supplier (Lead Time)</th>
@@ -79,21 +79,21 @@ export const ProcurementPage: React.FC = () => {
                 <th className="px-4 py-3 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5EAE8]">
+            <tbody className="divide-y divide-[#DFEAE7]">
               {plan.map((r) => (
-                  <tr key={`${r.facility_id}-${r.medicine_id}`} className="hover:bg-[#F7F8F6]/60">
+                  <tr key={`${r.facility_id}-${r.medicine_id}`} className="hover:bg-[#F5F8F7]/60">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#172B36]">{r.medicine_name}</div>
-                      <div className="text-[11px] text-[#667781]">{r.facility_name}</div>
+                      <div className="font-semibold text-[#123047]">{r.medicine_name}</div>
+                      <div className="text-[11px] text-[#526B79]">{r.facility_name}</div>
                     </td>
                     <td className="px-4 py-3">
                       <div>{r.supplier_name}</div>
-                      <div className="text-[11px] text-[#667781]">{r.supplier_lead_time_days}d lead time</div>
+                      <div className="text-[11px] text-[#526B79]">{r.supplier_lead_time_days}d lead time</div>
                     </td>
                     <td className="px-4 py-3 text-right">
                       {r.usable_stock} / {r.open_po_quantity}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#126B68]">
+                    <td className="px-4 py-3 text-right font-semibold text-[#087E78]">
                       {r.feasible_redistribution_qty}
                     </td>
                     <td className="px-4 py-3 text-right font-bold">{r.recommended_order_qty}</td>
@@ -104,12 +104,12 @@ export const ProcurementPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => createPO(r)}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#3569A8] text-white rounded-full text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
                         >
                           <ShoppingCart className="w-3 h-3" /> Raise PO
                         </button>
                       ) : (
-                        <span className="text-[11px] text-[#126B68] font-medium">Covered by transfer</span>
+                        <span className="text-[11px] text-[#087E78] font-medium">Covered by transfer</span>
                       )}
                     </td>
                   </tr>

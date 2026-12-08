@@ -24,31 +24,31 @@ export const ExpiryPage: React.FC = () => {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">Batches Analysed (FEFO)</div>
-          <div className="text-2xl font-bold text-[#172B36] mt-1">{items.length}</div>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">Batches Analysed (FEFO)</div>
+          <div className="text-2xl font-bold text-[#123047] mt-1">{items.length}</div>
         </div>
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">Projected Wastage Value</div>
-          <div className="text-2xl font-bold text-[#C64C4C] mt-1">${totalWastageValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">Projected Wastage Value</div>
+          <div className="text-2xl font-bold text-[#B93838] mt-1">${totalWastageValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}</div>
         </div>
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-          <div className="text-xs text-[#667781]">Safely Redistributable Units</div>
-          <div className="text-2xl font-bold text-[#126B68] mt-1">{totalRedistributable.toLocaleString()}</div>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+          <div className="text-xs text-[#526B79]">Safely Redistributable Units</div>
+          <div className="text-2xl font-bold text-[#087E78] mt-1">{totalRedistributable.toLocaleString()}</div>
         </div>
       </div>
 
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-[#667781]">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-[#526B79]">
           FEFO logic allocates expected local consumption to earliest-expiring batches first before flagging excess stock as potential wastage.
         </div>
         <div className="flex items-center gap-3">
-          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#172B36]">
+          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#123047]">
             <input
               type="checkbox"
               checked={onlyWastage}
               onChange={(e) => setOnlyWastage(e.target.checked)}
-              className="rounded border-[#E5EAE8]"
+              className="rounded border-[#DFEAE7]"
             />
             Wastage risk only
           </label>
@@ -56,7 +56,7 @@ export const ExpiryPage: React.FC = () => {
             value={windowDays}
             onChange={(e) => setWindowDays(Number(e.target.value))}
             aria-label="Near expiry window"
-            className="px-4 py-1.5 text-xs border border-[#E5EAE8] rounded-full bg-white"
+            className="px-4 py-1.5 text-xs border border-[#DFEAE7] rounded-[10px] bg-white"
           >
             <option value={30}>30-Day Window</option>
             <option value={60}>60-Day Window</option>
@@ -69,10 +69,10 @@ export const ExpiryPage: React.FC = () => {
       {loading ? (
         <TableSkeleton rows={7} cols={8} />
       ) : (
-      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+            <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
               <tr>
                 <th className="px-4 py-3 font-medium">FEFO Rank</th>
                 <th className="px-4 py-3 font-medium">Medicine & Batch</th>
@@ -85,24 +85,24 @@ export const ExpiryPage: React.FC = () => {
                 <th className="px-4 py-3 font-medium">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5EAE8]">
+            <tbody className="divide-y divide-[#DFEAE7]">
               {filtered.map((item) => (
-                  <tr key={item.batch_id} className="hover:bg-[#F7F8F6]/60">
-                    <td className="px-4 py-3 font-mono font-semibold text-[#126B68]">#{item.fefo_rank}</td>
+                  <tr key={item.batch_id} className="hover:bg-[#F5F8F7]/60">
+                    <td className="px-4 py-3 font-mono font-semibold text-[#087E78]">#{item.fefo_rank}</td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#172B36]">{item.medicine_name}</div>
-                      <div className="text-[11px] text-[#667781] font-mono">{item.batch_number} · Exp {item.expiry_date}</div>
+                      <div className="font-semibold text-[#123047]">{item.medicine_name}</div>
+                      <div className="text-[11px] text-[#526B79] font-mono">{item.batch_number} · Exp {item.expiry_date}</div>
                     </td>
                     <td className="px-4 py-3">{item.facility_name}</td>
                     <td className="px-4 py-3 text-right font-semibold">{item.days_until_expiry}d</td>
                     <td className="px-4 py-3 text-right">{item.usable_quantity}</td>
-                    <td className="px-4 py-3 text-right text-[#667781]">{item.expected_consumption_before_expiry}</td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#C64C4C]">
+                    <td className="px-4 py-3 text-right text-[#526B79]">{item.expected_consumption_before_expiry}</td>
+                    <td className="px-4 py-3 text-right font-semibold text-[#B93838]">
                       {item.potential_wastage_units > 0
                         ? `${item.potential_wastage_units} ($${item.potential_wastage_value_usd.toFixed(0)})`
                         : "0"}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-[#126B68]">
+                    <td className="px-4 py-3 text-right font-semibold text-[#087E78]">
                       {item.redistributable_units}
                     </td>
                     <td className="px-4 py-3">

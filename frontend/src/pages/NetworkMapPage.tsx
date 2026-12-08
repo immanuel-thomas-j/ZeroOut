@@ -43,10 +43,10 @@ export const NetworkMapPage: React.FC = () => {
       coordsById.set(f.facility_id, [f.latitude, f.longitude]);
       const color =
         f.health_status === "CRITICAL"
-          ? "#C64C4C"
+          ? "#B93838"
           : f.health_status === "AT_RISK"
-            ? "#D89A32"
-            : "#126B68";
+            ? "#D69B43"
+            : "#087E78";
 
       L.circleMarker([f.latitude, f.longitude], {
         radius: 10,
@@ -72,7 +72,7 @@ export const NetworkMapPage: React.FC = () => {
       const dst = coordsById.get(p.destination_facility_id);
       if (src && dst) {
         L.polyline([src, dst], {
-          color: "#3569A8",
+          color: "#2B649A",
           weight: 2.5,
           dashArray: "6 6",
         })
@@ -96,19 +96,19 @@ export const NetworkMapPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#126B68]" /> Healthy Surplus
+            <span className="w-3 h-3 rounded-[10px] bg-[#087E78]" /> Healthy Surplus
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#D89A32]" /> At Risk
+            <span className="w-3 h-3 rounded-[10px] bg-[#D69B43]" /> At Risk
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded-full bg-[#C64C4C]" /> Critical Stockout
+            <span className="w-3 h-3 rounded-[10px] bg-[#B93838]" /> Critical Stockout
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="w-5 border-t-2 border-dashed border-[#3569A8]" /> Recommended Transfer Route
+            <span className="w-5 border-t-2 border-dashed border-[#2B649A]" /> Recommended Transfer Route
           </span>
         </div>
         <span className="px-2.5 py-1 rounded bg-[#FDF4E3] text-[#A87218] font-medium">
@@ -116,7 +116,7 @@ export const NetworkMapPage: React.FC = () => {
         </span>
       </div>
 
-      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden relative">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden relative">
         {!summary && <Skeleton className="w-full h-[540px] rounded-none" />}
         <div ref={mapRef} className={`w-full h-[540px] ${!summary ? "hidden" : ""}`} />
       </div>

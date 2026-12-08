@@ -9,11 +9,13 @@ describe("MEDIPULSE AI Frontend", () => {
     expect(screen.getByText("CRITICAL")).toBeInTheDocument();
   });
 
-  it("renders Landing Page with Hackathon Judge Quick Access personas", async () => {
+  it("renders Landing Page with Clinical Intelligence hero and Hackathon Judge Quick Access", async () => {
     render(<App />);
     expect(await screen.findByText("MEDIPULSE AI")).toBeInTheDocument();
-    expect(screen.getByText("Predict. Prevent. Redistribute.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Preventing Essential Medicine Stockouts Before They Happen.")
+    ).toBeInTheDocument();
     expect(screen.getByText("Hackathon Judge Quick Access")).toBeInTheDocument();
-    expect(screen.getByText("Regional Healthcare Coordinator")).toBeInTheDocument();
+    expect(screen.getAllByText("Regional Healthcare Coordinator").length).toBeGreaterThanOrEqual(1);
   });
 });

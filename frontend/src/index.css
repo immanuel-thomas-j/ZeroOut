@@ -15,8 +15,8 @@
 @layer base {
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #F7F8F6;
-    color: #172B36;
+    background-color: #F5F8F7;
+    color: #123047;
   }
 
   button,
@@ -33,11 +33,11 @@
   }
 
   button:not(:disabled):active {
-    transform: scale(0.97);
+    transform: scale(0.98);
   }
 
   :focus-visible {
-    outline: 2px solid #126B68;
+    outline: 2px solid #087E78;
     outline-offset: 2px;
   }
 }

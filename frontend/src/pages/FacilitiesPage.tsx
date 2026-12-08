@@ -24,10 +24,10 @@ export const FacilitiesPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E5EAE8]">
-        <h2 className="text-sm font-semibold text-[#172B36]">Connected Healthcare Facilities</h2>
-        <p className="text-xs text-[#667781]">
+    <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden">
+      <div className="px-5 py-4 border-b border-[#DFEAE7]">
+        <h2 className="text-sm font-semibold text-[#123047]">Connected Healthcare Facilities</h2>
+        <p className="text-xs text-[#526B79]">
           Regional depots, district hospitals, community health centres, and primary health centres.
         </p>
       </div>
@@ -36,7 +36,7 @@ export const FacilitiesPage: React.FC = () => {
       ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+          <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
             <tr>
               <th className="px-4 py-3 font-medium">Code</th>
               <th className="px-4 py-3 font-medium">Facility Name</th>
@@ -47,15 +47,15 @@ export const FacilitiesPage: React.FC = () => {
               <th className="px-4 py-3 font-medium">Status</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E5EAE8]">
+          <tbody className="divide-y divide-[#DFEAE7]">
             {facilities.map((f) => (
                 <tr key={f.id}>
                   <td className="px-4 py-3 font-mono font-semibold">{f.code}</td>
-                  <td className="px-4 py-3 font-semibold text-[#172B36]">{f.name}</td>
+                  <td className="px-4 py-3 font-semibold text-[#123047]">{f.name}</td>
                   <td className="px-4 py-3">{f.facility_type}</td>
-                  <td className="px-4 py-3 text-[#667781]">{f.district}, {f.region}</td>
+                  <td className="px-4 py-3 text-[#526B79]">{f.district}, {f.region}</td>
                   <td className="px-4 py-3 text-right">{f.capacity_units.toLocaleString()}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#667781]">
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#526B79]">
                     {f.latitude.toFixed(4)}, {f.longitude.toFixed(4)}{" "}
                     {f.is_simulated_coords && "(Simulated)"}
                   </td>

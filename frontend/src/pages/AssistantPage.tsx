@@ -47,14 +47,14 @@ export const AssistantPage: React.FC = () => {
 
   return (
     <div className="max-w-4xl space-y-5">
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-5">
         <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="w-4 h-4 text-[#126B68]" />
-          <h2 className="text-sm font-semibold text-[#172B36]">
+          <Sparkles className="w-4 h-4 text-[#087E78]" />
+          <h2 className="text-sm font-semibold text-[#123047]">
             Contextual Supply-Chain Decision Assistant
           </h2>
         </div>
-        <p className="text-xs text-[#667781] mb-4">
+        <p className="text-xs text-[#526B79] mb-4">
           Explanations are grounded in live facility inventory, FEFO expiry windows, and transfer constraints.
         </p>
 
@@ -67,7 +67,7 @@ export const AssistantPage: React.FC = () => {
                 setQuestion(p);
                 ask(p);
               }}
-              className="text-left px-3.5 py-1.5 text-xs bg-[#F7F8F6] border border-[#E5EAE8] rounded-full hover:bg-[#E5F2EF] hover:text-[#126B68] transition-colors"
+              className="text-left px-3.5 py-1.5 text-xs bg-[#F5F8F7] border border-[#DFEAE7] rounded-[10px] hover:bg-[#E7F4F1] hover:text-[#087E78] transition-colors"
             >
               {p}
             </button>
@@ -80,12 +80,12 @@ export const AssistantPage: React.FC = () => {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about stockout risks, feasible transfers, expiry wastage, or procurement..."
-            className="flex-1 px-4 py-2 text-sm border border-[#E5EAE8] rounded-full focus:border-[#126B68] focus:outline-none"
+            className="flex-1 px-4 py-2 text-sm border border-[#DFEAE7] rounded-[10px] focus:border-[#087E78] focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-full hover:bg-[#0E5754] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] transition-colors disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             {loading ? "Analysing..." : "Analyse"}
@@ -94,25 +94,25 @@ export const AssistantPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-3">
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-5 space-y-3">
           <Skeleton className="h-4 w-56" />
           <Skeleton className="h-3.5 w-full" />
           <Skeleton className="h-3.5 w-11/12" />
           <Skeleton className="h-3.5 w-4/5" />
         </div>
       ) : response && (
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#E5EAE8] pb-3">
-            <span className="text-xs font-semibold text-[#126B68] uppercase tracking-wider">
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#DFEAE7] pb-3">
+            <span className="text-xs font-semibold text-[#087E78] uppercase tracking-wider">
               Supply-Chain Decision Briefing
             </span>
-            <div className="flex gap-3 text-[11px] text-[#667781]">
+            <div className="flex gap-3 text-[11px] text-[#526B79]">
               <span>Critical: {response.evidence.critical_count}</span>
               <span>Proposals: {response.evidence.proposals_count}</span>
               <span>Wastage Batches: {response.evidence.near_expiry_wastage_batches}</span>
             </div>
           </div>
-          <div className="text-sm text-[#172B36] whitespace-pre-wrap leading-relaxed">
+          <div className="text-sm text-[#123047] whitespace-pre-wrap leading-relaxed">
             {response.answer}
           </div>
         </div>

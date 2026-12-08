@@ -112,23 +112,23 @@ export const InventoryPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[260px]">
           <div className="relative flex-1 max-w-xs">
-            <Search className="w-4 h-4 text-[#667781] absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-[#526B79] absolute left-3 top-2.5" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search medicine, SKU, or batch..."
-              className="w-full pl-9 pr-3 py-1.5 text-sm border border-[#E5EAE8] rounded-md focus:border-[#126B68] focus:outline-none"
+              className="w-full pl-9 pr-3 py-1.5 text-sm border border-[#DFEAE7] rounded-md focus:border-[#087E78] focus:outline-none"
             />
           </div>
           <select
             value={selectedFacility}
             onChange={(e) => setSelectedFacility(e.target.value)}
             aria-label="Filter by facility"
-            className="px-4 py-1.5 text-sm border border-[#E5EAE8] rounded-full bg-white"
+            className="px-4 py-1.5 text-sm border border-[#DFEAE7] rounded-[10px] bg-white"
           >
             <option value="ALL">All Facilities</option>
             {facilities.map((f) => (
@@ -142,7 +142,7 @@ export const InventoryPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowMovements(!showMovements)}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold border border-[#E5EAE8] rounded-full bg-white hover:bg-[#F7F8F6] transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] transition-colors"
         >
           <History className="w-3.5 h-3.5" />
           {showMovements ? "Hide Movement Log" : "Stock Movement History"}
@@ -153,8 +153,8 @@ export const InventoryPage: React.FC = () => {
         <div
           className={`p-3 rounded-md text-xs border ${
             feedback.type === "ok"
-              ? "bg-[#E5F2EF] border-[#C4E1DA] text-[#126B68]"
-              : "bg-[#FBEAEA] border-[#F0CACA] text-[#C64C4C]"
+              ? "bg-[#E7F4F1] border-[#C4E1DA] text-[#087E78]"
+              : "bg-[#FBEAEA] border-[#F0CACA] text-[#B93838]"
           }`}
         >
           {feedback.msg}
@@ -162,12 +162,12 @@ export const InventoryPage: React.FC = () => {
       )}
 
       {showMovements && (
-        <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
-          <h2 className="text-sm font-semibold text-[#172B36] mb-3">Recent Inventory Movements (Immutable Audit Trail)</h2>
+        <div className="bg-white border border-[#DFEAE7] rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-[#123047] mb-3">Recent Inventory Movements (Immutable Audit Trail)</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E5EAE8] text-[#667781]">
+                <tr className="border-b border-[#DFEAE7] text-[#526B79]">
                   <th className="py-2 font-medium">Timestamp</th>
                   <th className="py-2 font-medium">Facility</th>
                   <th className="py-2 font-medium">Medicine</th>
@@ -177,18 +177,18 @@ export const InventoryPage: React.FC = () => {
                   <th className="py-2 font-medium pl-3">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5EAE8]">
+              <tbody className="divide-y divide-[#DFEAE7]">
                 {movements.map((m) => (
                   <tr key={m.id}>
-                    <td className="py-2 text-[#667781]">{new Date(m.created_at).toLocaleString()}</td>
+                    <td className="py-2 text-[#526B79]">{new Date(m.created_at).toLocaleString()}</td>
                     <td className="py-2">{m.facilities?.name ?? "—"}</td>
                     <td className="py-2 font-medium">{m.medicines?.name ?? "—"}</td>
                     <td className="py-2">{m.movement_type}</td>
-                    <td className={`py-2 text-right font-semibold ${m.quantity_delta >= 0 ? "text-[#126B68]" : "text-[#C64C4C]"}`}>
+                    <td className={`py-2 text-right font-semibold ${m.quantity_delta >= 0 ? "text-[#087E78]" : "text-[#B93838]"}`}>
                       {m.quantity_delta >= 0 ? `+${m.quantity_delta}` : m.quantity_delta}
                     </td>
                     <td className="py-2 text-right">{m.balance_after}</td>
-                    <td className="py-2 pl-3 text-[#667781]">{m.reason}</td>
+                    <td className="py-2 pl-3 text-[#526B79]">{m.reason}</td>
                   </tr>
                 ))}
               </tbody>
@@ -200,10 +200,10 @@ export const InventoryPage: React.FC = () => {
       {loading ? (
         <TableSkeleton rows={8} cols={7} />
       ) : (
-      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+            <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
               <tr>
                 <th className="px-4 py-3 font-medium">Medicine & SKU</th>
                 <th className="px-4 py-3 font-medium">Facility</th>
@@ -215,26 +215,26 @@ export const InventoryPage: React.FC = () => {
                 <th className="px-4 py-3 font-medium text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5EAE8]">
+            <tbody className="divide-y divide-[#DFEAE7]">
               {filtered.map((b) => (
-                  <tr key={b.id} className="hover:bg-[#F7F8F6]/60">
+                  <tr key={b.id} className="hover:bg-[#F5F8F7]/60">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-[#172B36]">{b.medicines?.name}</div>
-                      <div className="text-[11px] text-[#667781]">
+                      <div className="font-semibold text-[#123047]">{b.medicines?.name}</div>
+                      <div className="text-[11px] text-[#526B79]">
                         {b.medicines?.sku_code} · {b.medicines?.category}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[#172B36]">{b.facilities?.name}</td>
+                    <td className="px-4 py-3 text-[#123047]">{b.facilities?.name}</td>
                     <td className="px-4 py-3">
                       <div className="font-mono font-medium">{b.batch_number}</div>
-                      <div className="text-[11px] text-[#667781]">{b.suppliers?.name ?? "—"}</div>
+                      <div className="text-[11px] text-[#526B79]">{b.suppliers?.name ?? "—"}</div>
                     </td>
                     <td className="px-4 py-3">
                       <div>Exp: {b.expiry_date}</div>
-                      <div className="text-[11px] text-[#667781]">Mfg: {b.manufactured_date}</div>
+                      <div className="text-[11px] text-[#526B79]">Mfg: {b.manufactured_date}</div>
                     </td>
                     <td className="px-4 py-3 text-right font-semibold">{b.quantity_on_hand}</td>
-                    <td className="px-4 py-3 text-right text-[#667781]">{b.reserved_quantity}</td>
+                    <td className="px-4 py-3 text-right text-[#526B79]">{b.reserved_quantity}</td>
                     <td className="px-4 py-3">
                       <RiskBadge level={b.status === "ACTIVE" ? "HEALTHY" : b.status} label={b.status} />
                     </td>
@@ -246,7 +246,7 @@ export const InventoryPage: React.FC = () => {
                           setDelta(0);
                           setReason("");
                         }}
-                        className="inline-flex items-center gap-1 px-3 py-1 border border-[#E5EAE8] rounded-full text-xs font-medium hover:bg-[#E5F2EF] hover:text-[#126B68] transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 border border-[#DFEAE7] rounded-[10px] text-xs font-medium hover:bg-[#E7F4F1] hover:text-[#087E78] transition-colors"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
                         Adjust
@@ -263,11 +263,11 @@ export const InventoryPage: React.FC = () => {
       {/* Adjustment Modal */}
       {adjustBatch && (
         <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
-          <div className="bg-white border border-[#E5EAE8] rounded-lg max-w-md w-full p-6">
-            <h3 className="text-base font-semibold text-[#172B36]">
+          <div className="bg-white border border-[#DFEAE7] rounded-xl max-w-md w-full p-6">
+            <h3 className="text-base font-semibold text-[#123047]">
               Adjust Batch {adjustBatch.batch_number}
             </h3>
-            <p className="text-xs text-[#667781] mt-1">
+            <p className="text-xs text-[#526B79] mt-1">
               {adjustBatch.medicines?.name} at {adjustBatch.facilities?.name} (Current: {adjustBatch.quantity_on_hand})
             </p>
             <form onSubmit={handleAdjustSubmit} className="mt-4 space-y-3">
@@ -276,7 +276,7 @@ export const InventoryPage: React.FC = () => {
                 <select
                   value={movementType}
                   onChange={(e) => setMovementType(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-[#E5EAE8] rounded-md bg-white"
+                  className="w-full px-3 py-2 text-sm border border-[#DFEAE7] rounded-md bg-white"
                 >
                   <option value="RECEIPT">RECEIPT (+)</option>
                   <option value="ADJUSTMENT_IN">ADJUSTMENT_IN (+)</option>
@@ -292,7 +292,7 @@ export const InventoryPage: React.FC = () => {
                   required
                   value={delta}
                   onChange={(e) => setDelta(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm border border-[#E5EAE8] rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#DFEAE7] rounded-md"
                 />
               </div>
               <div>
@@ -304,20 +304,20 @@ export const InventoryPage: React.FC = () => {
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Cycle count reconciliation / outpatient dispensing"
-                  className="w-full px-3 py-2 text-sm border border-[#E5EAE8] rounded-md"
+                  className="w-full px-3 py-2 text-sm border border-[#DFEAE7] rounded-md"
                 />
               </div>
               <div className="pt-2 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setAdjustBatch(null)}
-                  className="px-4 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-full hover:bg-[#F7F8F6] transition-colors"
+                  className="px-4 py-1.5 text-xs font-medium border border-[#DFEAE7] rounded-[10px] hover:bg-[#F5F8F7] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-1.5 text-xs font-semibold bg-[#126B68] text-white rounded-full hover:bg-[#0E5754] transition-colors"
+                  className="px-5 py-1.5 text-xs font-semibold bg-[#087E78] text-white rounded-[10px] hover:bg-[#066863] transition-colors"
                 >
                   Apply Atomic Adjustment
                 </button>

@@ -57,18 +57,18 @@ export const SimulatorPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={runSimulation} className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-4">
+      <form onSubmit={runSimulation} className="bg-white border border-[#DFEAE7] rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#172B36]">Scenario Stress-Test Parameters</h2>
-            <p className="text-xs text-[#667781]">
+            <h2 className="text-sm font-semibold text-[#123047]">Scenario Stress-Test Parameters</h2>
+            <p className="text-xs text-[#526B79]">
               Simulations run strictly in memory and never alter actual database inventory.
             </p>
           </div>
           <button
             type="submit"
             disabled={running}
-            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-full hover:bg-[#0E5754] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] transition-colors disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             {running ? "Simulating..." : "Run What-If Scenario"}
@@ -76,10 +76,10 @@ export const SimulatorPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          <div className="p-3 border border-[#E5EAE8] rounded-md">
+          <div className="p-3 border border-[#DFEAE7] rounded-md">
             <div className="flex justify-between text-xs font-medium mb-2">
               <span>Demand Surge</span>
-              <span className="text-[#126B68] font-bold">{demandMult.toFixed(1)}x</span>
+              <span className="text-[#087E78] font-bold">{demandMult.toFixed(1)}x</span>
             </div>
             <input
               type="range"
@@ -88,14 +88,14 @@ export const SimulatorPage: React.FC = () => {
               step={0.1}
               value={demandMult}
               onChange={(e) => setDemandMult(Number(e.target.value))}
-              className="w-full accent-[#126B68]"
+              className="w-full accent-[#087E78]"
             />
           </div>
 
-          <div className="p-3 border border-[#E5EAE8] rounded-md">
+          <div className="p-3 border border-[#DFEAE7] rounded-md">
             <div className="flex justify-between text-xs font-medium mb-2">
               <span>Available Stock Shock</span>
-              <span className="text-[#126B68] font-bold">{stockPct > 0 ? `+${stockPct}%` : `${stockPct}%`}</span>
+              <span className="text-[#087E78] font-bold">{stockPct > 0 ? `+${stockPct}%` : `${stockPct}%`}</span>
             </div>
             <input
               type="range"
@@ -104,14 +104,14 @@ export const SimulatorPage: React.FC = () => {
               step={5}
               value={stockPct}
               onChange={(e) => setStockPct(Number(e.target.value))}
-              className="w-full accent-[#126B68]"
+              className="w-full accent-[#087E78]"
             />
           </div>
 
-          <div className="p-3 border border-[#E5EAE8] rounded-md">
+          <div className="p-3 border border-[#DFEAE7] rounded-md">
             <div className="flex justify-between text-xs font-medium mb-2">
               <span>Supplier Lead Time Delta</span>
-              <span className="text-[#126B68] font-bold">{leadDelta > 0 ? `+${leadDelta}d` : `${leadDelta}d`}</span>
+              <span className="text-[#087E78] font-bold">{leadDelta > 0 ? `+${leadDelta}d` : `${leadDelta}d`}</span>
             </div>
             <input
               type="range"
@@ -120,14 +120,14 @@ export const SimulatorPage: React.FC = () => {
               step={1}
               value={leadDelta}
               onChange={(e) => setLeadDelta(Number(e.target.value))}
-              className="w-full accent-[#126B68]"
+              className="w-full accent-[#087E78]"
             />
           </div>
 
-          <div className="p-3 border border-[#E5EAE8] rounded-md">
+          <div className="p-3 border border-[#DFEAE7] rounded-md">
             <div className="flex justify-between text-xs font-medium mb-2">
               <span>Transport Delay</span>
-              <span className="text-[#126B68] font-bold">+{transitDelay}h</span>
+              <span className="text-[#087E78] font-bold">+{transitDelay}h</span>
             </div>
             <input
               type="range"
@@ -136,7 +136,7 @@ export const SimulatorPage: React.FC = () => {
               step={4}
               value={transitDelay}
               onChange={(e) => setTransitDelay(Number(e.target.value))}
-              className="w-full accent-[#126B68]"
+              className="w-full accent-[#087E78]"
             />
           </div>
         </div>
@@ -150,40 +150,40 @@ export const SimulatorPage: React.FC = () => {
       ) : result && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-              <div className="text-xs text-[#667781]">Critical Stockouts</div>
-              <div className="mt-1 text-xl font-bold text-[#C64C4C]">
+            <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+              <div className="text-xs text-[#526B79]">Critical Stockouts</div>
+              <div className="mt-1 text-xl font-bold text-[#B93838]">
                 {result.baseline_summary.critical_count} → {result.simulated_summary.critical_count}
               </div>
             </div>
-            <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-              <div className="text-xs text-[#667781]">High-Risk SKUs</div>
-              <div className="mt-1 text-xl font-bold text-[#D89A32]">
+            <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+              <div className="text-xs text-[#526B79]">High-Risk SKUs</div>
+              <div className="mt-1 text-xl font-bold text-[#D69B43]">
                 {result.baseline_summary.high_risk_count} → {result.simulated_summary.high_risk_count}
               </div>
             </div>
-            <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-              <div className="text-xs text-[#667781]">Redistribution Units Needed</div>
-              <div className="mt-1 text-xl font-bold text-[#126B68]">
+            <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+              <div className="text-xs text-[#526B79]">Redistribution Units Needed</div>
+              <div className="mt-1 text-xl font-bold text-[#087E78]">
                 {result.baseline_summary.transfer_units} → {result.simulated_summary.transfer_units}
               </div>
             </div>
-            <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">
-              <div className="text-xs text-[#667781]">Procurement Spend Impact</div>
-              <div className="mt-1 text-xl font-bold text-[#3569A8]">
+            <div className="bg-white border border-[#DFEAE7] rounded-xl p-4">
+              <div className="text-xs text-[#526B79]">Procurement Spend Impact</div>
+              <div className="mt-1 text-xl font-bold text-[#2B649A]">
                 ${result.baseline_summary.procurement_cost_usd.toLocaleString()} → $
                 {result.simulated_summary.procurement_cost_usd.toLocaleString()}
               </div>
             </div>
           </div>
 
-          <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#E5EAE8] text-sm font-semibold">
+          <div className="bg-white border border-[#DFEAE7] rounded-xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#DFEAE7] text-sm font-semibold">
               Impacted Facility-Medicine Pairs ({result.impacted_items.length})
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+                <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Medicine</th>
                     <th className="px-4 py-2.5 font-medium">Facility</th>
@@ -193,11 +193,11 @@ export const SimulatorPage: React.FC = () => {
                     <th className="px-4 py-2.5 font-medium">Simulated Risk</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5EAE8]">
+                <tbody className="divide-y divide-[#DFEAE7]">
                   {result.impacted_items.map((item) => (
                     <tr key={`${item.facility_name}-${item.sku_code}`}>
                       <td className="px-4 py-2.5 font-semibold">{item.medicine_name}</td>
-                      <td className="px-4 py-2.5 text-[#667781]">{item.facility_name}</td>
+                      <td className="px-4 py-2.5 text-[#526B79]">{item.facility_name}</td>
                       <td className="px-4 py-2.5 text-right">{item.baseline_days ?? "—"}d</td>
                       <td className="px-4 py-2.5 text-right font-semibold">{item.simulated_days ?? "—"}d</td>
                       <td className="px-4 py-2.5"><RiskBadge level={item.baseline_risk} /></td>

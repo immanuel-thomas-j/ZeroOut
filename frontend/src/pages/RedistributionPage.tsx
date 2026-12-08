@@ -100,8 +100,8 @@ export const RedistributionPage: React.FC = () => {
         <div
           className={`p-3 rounded-md text-xs border ${
             feedback.type === "ok"
-              ? "bg-[#E5F2EF] border-[#C4E1DA] text-[#126B68]"
-              : "bg-[#FBEAEA] border-[#F0CACA] text-[#C64C4C]"
+              ? "bg-[#E7F4F1] border-[#C4E1DA] text-[#087E78]"
+              : "bg-[#FBEAEA] border-[#F0CACA] text-[#B93838]"
           }`}
         >
           {feedback.msg}
@@ -109,12 +109,12 @@ export const RedistributionPage: React.FC = () => {
       )}
 
       {/* Engine Proposals */}
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-5">
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-[#172B36]">
+          <h2 className="text-sm font-semibold text-[#123047]">
             Recommended Inter-Facility Transfers ({proposals.length})
           </h2>
-          <p className="text-xs text-[#667781]">
+          <p className="text-xs text-[#526B79]">
             Constraint-verified proposals: donor facilities strictly remain above safety stock and batch expiry exceeds transit time + 14d buffer.
           </p>
         </div>
@@ -122,50 +122,50 @@ export const RedistributionPage: React.FC = () => {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 3 }).map((_, idx) => (
-              <div key={idx} className="border border-[#E5EAE8] rounded-md p-4 flex items-center justify-between gap-4">
+              <div key={idx} className="border border-[#DFEAE7] rounded-md p-4 flex items-center justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   <Skeleton className="h-4 w-64" />
                   <Skeleton className="h-3 w-80" />
                   <Skeleton className="h-3 w-full max-w-xl" />
                 </div>
-                <Skeleton className="h-8 w-32 rounded-full" />
+                <Skeleton className="h-8 w-32 rounded-[10px]" />
               </div>
             ))}
           </div>
         ) : proposals.length === 0 ? (
-          <div className="py-6 text-xs text-[#667781]">No feasible redistribution proposals at this time.</div>
+          <div className="py-6 text-xs text-[#526B79]">No feasible redistribution proposals at this time.</div>
         ) : (
           <div className="space-y-3">
             {proposals.map((p) => (
               <div
                 key={p.proposal_key}
-                className="border border-[#E5EAE8] rounded-md p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="border border-[#DFEAE7] rounded-md p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-1 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <RiskBadge level={p.priority} />
-                    <span className="text-sm font-semibold text-[#172B36]">
+                    <span className="text-sm font-semibold text-[#123047]">
                       {p.medicine_name} · {p.quantity} units
                     </span>
-                    <span className="text-xs font-mono text-[#667781]">
+                    <span className="text-xs font-mono text-[#526B79]">
                       Batch {p.batch_number} (Exp {p.batch_expiry_date})
                     </span>
                   </div>
-                  <div className="text-xs font-medium text-[#126B68] flex items-center gap-1.5">
+                  <div className="text-xs font-medium text-[#087E78] flex items-center gap-1.5">
                     <span>{p.source_facility_name}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                     <span>{p.destination_facility_name}</span>
-                    <span className="text-[#667781]">
+                    <span className="text-[#526B79]">
                       ({p.distance_km} km · ~{p.estimated_transit_hours}h)
                     </span>
                   </div>
-                  <p className="text-xs text-[#667781]">{p.justification}</p>
+                  <p className="text-xs text-[#526B79]">{p.justification}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => createProposal(p)}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-full hover:bg-[#0E5754] transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] transition-colors"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Create Proposal
@@ -177,13 +177,13 @@ export const RedistributionPage: React.FC = () => {
       </div>
 
       {/* Persisted Transfer Lifecycle */}
-      <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
-        <h2 className="text-sm font-semibold text-[#172B36] mb-3">
+      <div className="bg-white border border-[#DFEAE7] rounded-xl p-5">
+        <h2 className="text-sm font-semibold text-[#123047] mb-3">
           Transfer Orders & Approval Queue ({transfers.length})
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+            <thead className="bg-[#F5F8F7] border-b border-[#DFEAE7] text-[#526B79]">
               <tr>
                 <th className="px-3 py-2.5 font-medium">Transfer #</th>
                 <th className="px-3 py-2.5 font-medium">Route</th>
@@ -192,7 +192,7 @@ export const RedistributionPage: React.FC = () => {
                 <th className="px-3 py-2.5 font-medium text-right">Workflow Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5EAE8]">
+            <tbody className="divide-y divide-[#DFEAE7]">
               {transfers.map((t) => (
                 <tr key={t.id}>
                   <td className="px-3 py-3 font-mono font-semibold">{t.transfer_number}</td>
@@ -205,21 +205,21 @@ export const RedistributionPage: React.FC = () => {
                       label={t.status}
                     />
                   </td>
-                  <td className="px-3 py-3 text-[#667781] max-w-xs truncate">{t.justification}</td>
+                  <td className="px-3 py-3 text-[#526B79] max-w-xs truncate">{t.justification}</td>
                   <td className="px-3 py-3 text-right space-x-1.5 whitespace-nowrap">
                     {t.status === "PROPOSED" && (
                       <>
                         <button
                           type="button"
                           onClick={() => handleAction(t.id, "APPROVE")}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#126B68] text-white rounded-full text-[11px] font-semibold hover:bg-[#0E5754] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors"
                         >
                           <CheckCircle2 className="w-3 h-3" /> Approve
                         </button>
                         <button
                           type="button"
                           onClick={() => handleAction(t.id, "REJECT")}
-                          className="inline-flex items-center gap-1 px-3 py-1 border border-[#F0CACA] text-[#C64C4C] rounded-full text-[11px] font-semibold hover:bg-[#FBEAEA] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 border border-[#F0CACA] text-[#B93838] rounded-[10px] text-[11px] font-semibold hover:bg-[#FBEAEA] transition-colors"
                         >
                           <XCircle className="w-3 h-3" /> Reject
                         </button>
@@ -229,7 +229,7 @@ export const RedistributionPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAction(t.id, "DISPATCH")}
-                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#3569A8] text-white rounded-full text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
                       >
                         <Truck className="w-3 h-3" /> Dispatch
                       </button>
@@ -238,7 +238,7 @@ export const RedistributionPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleAction(t.id, "COMPLETE")}
-                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#126B68] text-white rounded-full text-[11px] font-semibold hover:bg-[#0E5754] transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors"
                       >
                         <CheckCircle2 className="w-3 h-3" /> Complete Transfer
                       </button>
@@ -248,7 +248,7 @@ export const RedistributionPage: React.FC = () => {
               ))}
               {transfers.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-[#667781]">
+                  <td colSpan={5} className="px-3 py-6 text-center text-[#526B79]">
                     No persisted transfer orders yet. Create a proposal above to begin the workflow.
                   </td>
                 </tr>
