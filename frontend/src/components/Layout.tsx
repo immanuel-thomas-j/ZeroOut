@@ -166,7 +166,7 @@ export const Layout: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#F5F8F7] text-[#123047]">
+    <div className="min-h-screen flex bg-[#F5F8F7] text-[#123047] overflow-x-hidden">
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {SidebarContent}
       </aside>

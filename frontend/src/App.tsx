@@ -1,5 +1,5 @@
-import React from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { Layout } from "./components/Layout";
 import { Skeleton } from "./components/Skeleton";
@@ -19,20 +19,46 @@ import { SettingsPage } from "./pages/SettingsPage";
 
 const ProtectedRoutes: React.FC = () => {
   const { session, loading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const hadSessionRef = useRef<boolean>(false);
+
+  // Scroll to top cleanly on every route navigation
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  }, [location.pathname]);
+
+  // Reset URL to "/" on sign-out or fresh sign-in
+  useEffect(() => {
+    if (loading) return;
+    if (!session) {
+      hadSessionRef.current = false;
+      if (location.pathname !== "/") {
+        navigate("/", { replace: true });
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    } else if (!hadSessionRef.current) {
+      hadSessionRef.current = true;
+      if (location.pathname !== "/") {
+        navigate("/", { replace: true });
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [session, loading, location.pathname, navigate]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white border border-[#E5EAE8] rounded-lg p-6 space-y-4">
+      <div className="min-h-screen bg-[#F5F8F7] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white border border-[#DFEAE7] rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <Skeleton className="w-9 h-9 rounded-full" />
+            <Skeleton className="w-9 h-9 rounded-[10px]" />
             <div className="space-y-2 flex-1">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3 w-48" />
             </div>
           </div>
-          <Skeleton className="h-10 w-full rounded-full" />
-          <Skeleton className="h-10 w-full rounded-full" />
+          <Skeleton className="h-10 w-full rounded-[10px]" />
+          <Skeleton className="h-10 w-full rounded-[10px]" />
         </div>
       </div>
     );

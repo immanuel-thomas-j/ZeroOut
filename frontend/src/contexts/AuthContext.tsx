@@ -64,8 +64,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     if (!supabase) throw new Error("Supabase is not configured.");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    clearApiCache();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    if (data.session?.user) {
+      await fetchProfile(data.session.user.id);
+      setSession(data.session);
+    }
   };
 
   const signUp = async (email: string, password: string, fullName: string, role: string) => {
@@ -80,9 +85,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     clearApiCache();
-    if (!supabase) return;
-    await supabase.auth.signOut();
-    setProfile(null);
+    try {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+    } finally {
+      setSession(null);
+      setProfile(null);
+    }
   };
 
   return (

@@ -7,3 +7,4 @@ class ResizeObserverMock {
 }
 
 globalThis.ResizeObserver = ResizeObserverMock;
+window.scrollTo = () => {};
