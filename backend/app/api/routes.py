@@ -7,7 +7,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.core.config import Settings, get_settings, get_supabase_admin
-from app.core.database import load_supply_chain_snapshot, write_audit_log
+from app.core.database import invalidate_snapshot_cache, load_supply_chain_snapshot, write_audit_log
 from app.core.security import (
     CurrentUser,
     assert_facility_write_access,
@@ -249,6 +249,7 @@ def adjust_inventory(
                 "p_actor_id": user.user_id,
             },
         ).execute()
+        invalidate_snapshot_cache()
         return rpc_res.data
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -354,6 +355,7 @@ def create_transfer_proposal(
         entity_id=transfer_id,
         details={"transfer_number": transfer_number, "quantity": req.quantity},
     )
+    invalidate_snapshot_cache()
     return {"id": transfer_id, "transfer_number": transfer_number, "status": "PROPOSED"}
 
 
@@ -380,6 +382,7 @@ def transition_transfer(
             raise HTTPException(status_code=400, detail=f"Cannot complete transfer from status {tr['status']}.")
         try:
             res = client.rpc("execute_stock_transfer", {"p_transfer_id": transfer_id, "p_actor_id": user.user_id}).execute()
+            invalidate_snapshot_cache()
             return res.data
         except Exception as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -403,6 +406,7 @@ def transition_transfer(
         entity_id=transfer_id,
         details={"notes": req.notes or ""},
     )
+    invalidate_snapshot_cache()
     return {"id": transfer_id, "status": new_status}
 
 
@@ -467,6 +471,7 @@ def create_purchase_order(
         entity_id=po_id,
         details={"po_number": po_number, "quantity": req.quantity_ordered},
     )
+    invalidate_snapshot_cache()
     return {"id": po_id, "po_number": po_number, "status": "SUBMITTED"}
 
 

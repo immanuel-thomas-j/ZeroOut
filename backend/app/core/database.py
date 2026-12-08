@@ -1,34 +1,97 @@
 """Supabase data access and snapshot loader for MEDIPULSE AI."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Dict, List, Tuple
+from threading import Lock
+import time
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 
 from supabase import Client
 
+_CACHE_TTL_SECONDS = 30.0
+_cache_lock = Lock()
+_snapshot_cache: Optional[Tuple[float, Dict[str, Any]]] = None
 
-def load_supply_chain_snapshot(client: Client) -> Dict[str, Any]:
-    """Load current relational state from Supabase PostgreSQL for deterministic engines."""
-    facilities = client.table("facilities").select("*").eq("is_active", True).execute().data or []
-    medicines = client.table("medicines").select("*").execute().data or []
-    suppliers = client.table("suppliers").select("*").eq("is_active", True).execute().data or []
-    inventory_rows = client.table("inventory").select("*").execute().data or []
-    batches = client.table("medicine_batches").select("*").execute().data or []
-    purchase_orders = client.table("purchase_orders").select("*").execute().data or []
-    transfers = client.table("stock_transfers").select("*, transfer_items(*)").execute().data or []
-    alerts = client.table("alerts").select("*").order("created_at", desc=True).limit(200).execute().data or []
 
-    # Load last 180 days of consumption records
-    cutoff = (date.today() - timedelta(days=180)).isoformat()
-    consumption_rows = (
-        client.table("consumption_records")
-        .select("facility_id, medicine_id, record_date, quantity_consumed")
-        .gte("record_date", cutoff)
-        .order("record_date", desc=False)
-        .execute()
-        .data
-        or []
-    )
+def invalidate_snapshot_cache() -> None:
+    """Clear the cached supply-chain snapshot after any inventory/transfer/PO mutation."""
+    global _snapshot_cache
+    with _cache_lock:
+        _snapshot_cache = None
+
+
+def load_supply_chain_snapshot(client: Client, force_refresh: bool = False) -> Dict[str, Any]:
+    """
+    Load current relational state from Supabase PostgreSQL using parallel queries
+    and a short-lived 30s TTL cache invalidated on every mutation.
+    """
+    global _snapshot_cache
+    now = time.monotonic()
+    if not force_refresh:
+        with _cache_lock:
+            if _snapshot_cache is not None and (now - _snapshot_cache[0]) < _CACHE_TTL_SECONDS:
+                return _snapshot_cache[1]
+
+    # 45 days covers 30-day std-dev + 14-day moving average + 30-day chart history
+    cutoff = (date.today() - timedelta(days=45)).isoformat()
+
+    def _q_facilities():
+        return client.table("facilities").select("*").eq("is_active", True).execute().data or []
+
+    def _q_medicines():
+        return client.table("medicines").select("*").execute().data or []
+
+    def _q_suppliers():
+        return client.table("suppliers").select("*").eq("is_active", True).execute().data or []
+
+    def _q_inventory():
+        return client.table("inventory").select("*").execute().data or []
+
+    def _q_batches():
+        return client.table("medicine_batches").select("*").execute().data or []
+
+    def _q_pos():
+        return client.table("purchase_orders").select("*").execute().data or []
+
+    def _q_transfers():
+        return client.table("stock_transfers").select("*, transfer_items(*)").execute().data or []
+
+    def _q_alerts():
+        return client.table("alerts").select("*").order("created_at", desc=True).limit(100).execute().data or []
+
+    def _q_consumption():
+        return (
+            client.table("consumption_records")
+            .select("facility_id, medicine_id, record_date, quantity_consumed")
+            .gte("record_date", cutoff)
+            .order("record_date", desc=False)
+            .limit(5000)
+            .execute()
+            .data
+            or []
+        )
+
+    with ThreadPoolExecutor(max_workers=9) as pool:
+        f_fac = pool.submit(_q_facilities)
+        f_med = pool.submit(_q_medicines)
+        f_sup = pool.submit(_q_suppliers)
+        f_inv = pool.submit(_q_inventory)
+        f_bat = pool.submit(_q_batches)
+        f_po = pool.submit(_q_pos)
+        f_tr = pool.submit(_q_transfers)
+        f_al = pool.submit(_q_alerts)
+        f_con = pool.submit(_q_consumption)
+
+        facilities = f_fac.result()
+        medicines = f_med.result()
+        suppliers = f_sup.result()
+        inventory_rows = f_inv.result()
+        batches = f_bat.result()
+        purchase_orders = f_po.result()
+        transfers = f_tr.result()
+        alerts = f_al.result()
+        consumption_rows = f_con.result()
 
     facilities_by_id = {str(f["id"]): f for f in facilities}
     medicines_by_id = {str(m["id"]): m for m in medicines}
@@ -78,7 +141,7 @@ def load_supply_chain_snapshot(client: Client) -> Dict[str, Any]:
         usable_by_pair[k] = usable_by_pair.get(k, 0) + max(0, qty - res)
         reserved_by_pair[k] = reserved_by_pair.get(k, 0) + res
 
-    return {
+    snapshot = {
         "facilities": facilities,
         "facilities_by_id": facilities_by_id,
         "medicines": medicines,
@@ -96,6 +159,10 @@ def load_supply_chain_snapshot(client: Client) -> Dict[str, Any]:
         "usable_by_pair": usable_by_pair,
         "reserved_by_pair": reserved_by_pair,
     }
+
+    with _cache_lock:
+        _snapshot_cache = (time.monotonic(), snapshot)
+    return snapshot
 
 
 def write_audit_log(
