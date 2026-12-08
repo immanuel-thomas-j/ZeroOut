@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { Facility } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { TableSkeleton } from "../components/Skeleton";
 
 export const FacilitiesPage: React.FC = () => {
   const [facilities, setFacilities] = useState<Facility[]>([]);
@@ -30,6 +31,9 @@ export const FacilitiesPage: React.FC = () => {
           Regional depots, district hospitals, CHCs, and PHCs managed in Supabase PostgreSQL.
         </p>
       </div>
+      {loading ? (
+        <TableSkeleton rows={4} cols={7} />
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
@@ -44,14 +48,7 @@ export const FacilitiesPage: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5EAE8]">
-            {loading ? (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-[#667781]">
-                  Loading facilities...
-                </td>
-              </tr>
-            ) : (
-              facilities.map((f) => (
+            {facilities.map((f) => (
                 <tr key={f.id}>
                   <td className="px-4 py-3 font-mono font-semibold">{f.code}</td>
                   <td className="px-4 py-3 font-semibold text-[#172B36]">{f.name}</td>
@@ -66,11 +63,11 @@ export const FacilitiesPage: React.FC = () => {
                     <RiskBadge level={f.is_active ? "HEALTHY" : "CRITICAL"} label={f.is_active ? "ACTIVE" : "INACTIVE"} />
                   </td>
                 </tr>
-              ))
-            )}
+              ))}
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 };

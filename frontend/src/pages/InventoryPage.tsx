@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import { apiRequest } from "../lib/api";
 import type { Facility } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { TableSkeleton } from "../components/Skeleton";
 
 interface BatchRow {
   id: string;
@@ -196,6 +197,9 @@ export const InventoryPage: React.FC = () => {
         </div>
       )}
 
+      {loading ? (
+        <TableSkeleton rows={8} cols={7} />
+      ) : (
       <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -212,14 +216,7 @@ export const InventoryPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAE8]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#667781]">
-                    Loading batch inventory...
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((b) => (
+              {filtered.map((b) => (
                   <tr key={b.id} className="hover:bg-[#F7F8F6]/60">
                     <td className="px-4 py-3">
                       <div className="font-semibold text-[#172B36]">{b.medicines?.name}</div>
@@ -256,12 +253,12 @@ export const InventoryPage: React.FC = () => {
                       </button>
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
       </div>
+      )}
 
       {/* Adjustment Modal */}
       {adjustBatch && (

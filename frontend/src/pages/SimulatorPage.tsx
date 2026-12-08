@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Play } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { RiskBadge } from "../components/RiskBadge";
+import { KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
 
 interface SimSummary {
   critical_count: number;
@@ -141,7 +142,12 @@ export const SimulatorPage: React.FC = () => {
         </div>
       </form>
 
-      {result && (
+      {running ? (
+        <div className="space-y-5">
+          <KpiGridSkeleton count={4} />
+          <TableSkeleton rows={6} cols={6} />
+        </div>
+      ) : result && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-[#E5EAE8] rounded-lg p-4">

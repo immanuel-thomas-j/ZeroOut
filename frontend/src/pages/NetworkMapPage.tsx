@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { apiRequest } from "../lib/api";
 import type { CommandCentreData, RedistributionProposal } from "../types/domain";
+import { Skeleton } from "../components/Skeleton";
 
 export const NetworkMapPage: React.FC = () => {
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -115,8 +116,9 @@ export const NetworkMapPage: React.FC = () => {
         </span>
       </div>
 
-      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
-        <div ref={mapRef} className="w-full h-[540px]" />
+      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden relative">
+        {!summary && <Skeleton className="w-full h-[540px] rounded-none" />}
+        <div ref={mapRef} className={`w-full h-[540px] ${!summary ? "hidden" : ""}`} />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { apiRequest } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import type { RedistributionProposal } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { Skeleton, TableSkeleton } from "../components/Skeleton";
 
 interface PersistedTransfer {
   id: string;
@@ -119,7 +120,18 @@ export const RedistributionPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="py-6 text-xs text-[#667781]">Running constraint optimization...</div>
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div key={idx} className="border border-[#E5EAE8] rounded-md p-4 flex items-center justify-between gap-4">
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-4 w-64" />
+                  <Skeleton className="h-3 w-80" />
+                  <Skeleton className="h-3 w-full max-w-xl" />
+                </div>
+                <Skeleton className="h-8 w-32 rounded-full" />
+              </div>
+            ))}
+          </div>
         ) : proposals.length === 0 ? (
           <div className="py-6 text-xs text-[#667781]">No feasible redistribution proposals at this time.</div>
         ) : (

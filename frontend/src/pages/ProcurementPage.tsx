@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import type { ProcurementRecommendation } from "../types/domain";
+import { TableSkeleton } from "../components/Skeleton";
 
 export const ProcurementPage: React.FC = () => {
   const [plan, setPlan] = useState<ProcurementRecommendation[]>([]);
@@ -60,6 +61,9 @@ export const ProcurementPage: React.FC = () => {
         </div>
       )}
 
+      {loading ? (
+        <TableSkeleton rows={7} cols={8} />
+      ) : (
       <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -76,14 +80,7 @@ export const ProcurementPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAE8]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#667781]">
-                    Calculating net procurement requirements...
-                  </td>
-                </tr>
-              ) : (
-                plan.map((r) => (
+              {plan.map((r) => (
                   <tr key={`${r.facility_id}-${r.medicine_id}`} className="hover:bg-[#F7F8F6]/60">
                     <td className="px-4 py-3">
                       <div className="font-semibold text-[#172B36]">{r.medicine_name}</div>
@@ -116,12 +113,12 @@ export const ProcurementPage: React.FC = () => {
                       )}
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };

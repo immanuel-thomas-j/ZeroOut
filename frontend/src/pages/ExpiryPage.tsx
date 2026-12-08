@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { apiRequest } from "../lib/api";
 import type { ExpiryAnalysisItem } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { TableSkeleton } from "../components/Skeleton";
 
 export const ExpiryPage: React.FC = () => {
   const [items, setItems] = useState<ExpiryAnalysisItem[]>([]);
@@ -65,6 +66,9 @@ export const ExpiryPage: React.FC = () => {
         </div>
       </div>
 
+      {loading ? (
+        <TableSkeleton rows={7} cols={8} />
+      ) : (
       <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -82,14 +86,7 @@ export const ExpiryPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAE8]">
-              {loading ? (
-                <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-[#667781]">
-                    Analysing batch expiry trajectories...
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((item) => (
+              {filtered.map((item) => (
                   <tr key={item.batch_id} className="hover:bg-[#F7F8F6]/60">
                     <td className="px-4 py-3 font-mono font-semibold text-[#126B68]">#{item.fefo_rank}</td>
                     <td className="px-4 py-3">
@@ -112,12 +109,12 @@ export const ExpiryPage: React.FC = () => {
                       <RiskBadge level={item.expiry_status} />
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };

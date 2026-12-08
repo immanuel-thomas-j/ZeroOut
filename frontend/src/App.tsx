@@ -2,6 +2,7 @@ import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { Layout } from "./components/Layout";
+import { Skeleton } from "./components/Skeleton";
 import { LoginPage } from "./pages/LoginPage";
 import { CommandCentrePage } from "./pages/CommandCentrePage";
 import { InventoryPage } from "./pages/InventoryPage";
@@ -20,8 +21,18 @@ const ProtectedRoutes: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center text-sm text-[#667781]">
-        Initializing MEDIPULSE AI session...
+      <div className="min-h-screen bg-[#F7F8F6] flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white border border-[#E5EAE8] rounded-lg p-6 space-y-4">
+          <div className="flex items-center gap-3">
+            <Skeleton className="w-9 h-9 rounded-full" />
+            <div className="space-y-2 flex-1">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+            </div>
+          </div>
+          <Skeleton className="h-10 w-full rounded-full" />
+          <Skeleton className="h-10 w-full rounded-full" />
+        </div>
       </div>
     );
   }

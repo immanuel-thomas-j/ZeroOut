@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Send, Sparkles } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { Skeleton } from "../components/Skeleton";
 
 interface AssistantResponse {
   answer: string;
@@ -92,7 +93,14 @@ export const AssistantPage: React.FC = () => {
         </form>
       </div>
 
-      {response && (
+      {loading ? (
+        <div className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-3">
+          <Skeleton className="h-4 w-56" />
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-11/12" />
+          <Skeleton className="h-3.5 w-4/5" />
+        </div>
+      ) : response && (
         <div className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-[#E5EAE8] pb-3">
             <span className="text-xs font-semibold text-[#126B68] uppercase tracking-wider">

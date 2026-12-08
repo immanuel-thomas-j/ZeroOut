@@ -11,6 +11,7 @@ import {
 import { apiRequest } from "../lib/api";
 import type { StockoutPrediction } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { ChartPanelSkeleton, TableSkeleton } from "../components/Skeleton";
 
 export const PredictionsPage: React.FC = () => {
   const [predictions, setPredictions] = useState<StockoutPrediction[]>([]);
@@ -51,6 +52,16 @@ export const PredictionsPage: React.FC = () => {
         </select>
       </div>
 
+      {loading ? (
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <ChartPanelSkeleton heightClass="h-52" />
+            <ChartPanelSkeleton heightClass="h-52" />
+          </div>
+          <TableSkeleton rows={7} cols={8} />
+        </div>
+      ) : (
+      <>
       {selected && (
         <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
@@ -130,14 +141,7 @@ export const PredictionsPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5EAE8]">
-              {loading ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[#667781]">
-                    Computing predictive stockout models...
-                  </td>
-                </tr>
-              ) : (
-                visible.map((p) => (
+              {visible.map((p) => (
                   <tr
                     key={`${p.facility_id}-${p.medicine_id}`}
                     onClick={() => setSelected(p)}
@@ -160,12 +164,13 @@ export const PredictionsPage: React.FC = () => {
                       <RiskBadge level={p.risk_level} />
                     </td>
                   </tr>
-                ))
-              )}
+                ))}
             </tbody>
           </table>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };

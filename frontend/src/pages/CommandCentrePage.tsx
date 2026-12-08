@@ -22,6 +22,7 @@ import { apiRequest } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import type { CommandCentreData } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
+import { ChartPanelSkeleton, KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
 
 export const CommandCentrePage: React.FC = () => {
   const [data, setData] = useState<CommandCentreData | null>(null);
@@ -56,8 +57,20 @@ export const CommandCentrePage: React.FC = () => {
 
   if (loading && !data) {
     return (
-      <div className="p-8 bg-white border border-[#E5EAE8] rounded-lg text-sm text-[#667781]">
-        Loading live supply-chain intelligence from Supabase...
+      <div className="space-y-6">
+        <KpiGridSkeleton count={4} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-7">
+            <ChartPanelSkeleton />
+          </div>
+          <div className="lg:col-span-5">
+            <TableSkeleton rows={4} cols={2} />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <TableSkeleton rows={5} cols={4} />
+          <TableSkeleton rows={5} cols={3} />
+        </div>
       </div>
     );
   }
