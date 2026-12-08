@@ -67,7 +67,7 @@ export const SimulatorPage: React.FC = () => {
           <button
             type="submit"
             disabled={running}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-md hover:bg-[#0E5754] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-5 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-full hover:bg-[#0E5754] transition-colors disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             {running ? "Simulating..." : "Run What-If Scenario"}

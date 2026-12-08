@@ -107,7 +107,7 @@ export const ProcurementPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => createPO(r)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#3569A8] text-white rounded text-[11px] font-semibold hover:bg-[#2A558A]"
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#3569A8] text-white rounded-full text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
                         >
                           <ShoppingCart className="w-3 h-3" /> Raise PO
                         </button>

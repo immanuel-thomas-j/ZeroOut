@@ -40,7 +40,7 @@ export const PredictionsPage: React.FC = () => {
           value={riskFilter}
           onChange={(e) => setRiskFilter(e.target.value)}
           aria-label="Filter predictions by risk"
-          className="px-3 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-md bg-white"
+          className="px-4 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-full bg-white"
         >
           <option value="ALL">All Risk Tiers ({predictions.length})</option>
           <option value="CRITICAL">CRITICAL</option>

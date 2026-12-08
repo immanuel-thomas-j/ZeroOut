@@ -127,7 +127,7 @@ export const InventoryPage: React.FC = () => {
             value={selectedFacility}
             onChange={(e) => setSelectedFacility(e.target.value)}
             aria-label="Filter by facility"
-            className="px-3 py-1.5 text-sm border border-[#E5EAE8] rounded-md bg-white"
+            className="px-4 py-1.5 text-sm border border-[#E5EAE8] rounded-full bg-white"
           >
             <option value="ALL">All Facilities</option>
             {facilities.map((f) => (
@@ -141,7 +141,7 @@ export const InventoryPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowMovements(!showMovements)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#E5EAE8] rounded-md bg-white hover:bg-[#F7F8F6]"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold border border-[#E5EAE8] rounded-full bg-white hover:bg-[#F7F8F6] transition-colors"
         >
           <History className="w-3.5 h-3.5" />
           {showMovements ? "Hide Movement Log" : "Stock Movement History"}
@@ -249,7 +249,7 @@ export const InventoryPage: React.FC = () => {
                           setDelta(0);
                           setReason("");
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E5EAE8] rounded-md text-xs font-medium hover:bg-[#E5F2EF] hover:text-[#126B68]"
+                        className="inline-flex items-center gap-1 px-3 py-1 border border-[#E5EAE8] rounded-full text-xs font-medium hover:bg-[#E5F2EF] hover:text-[#126B68] transition-colors"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
                         Adjust
@@ -314,13 +314,13 @@ export const InventoryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setAdjustBatch(null)}
-                  className="px-3 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-md"
+                  className="px-4 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-full hover:bg-[#F7F8F6] transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-xs font-semibold bg-[#126B68] text-white rounded-md hover:bg-[#0E5754]"
+                  className="px-5 py-1.5 text-xs font-semibold bg-[#126B68] text-white rounded-full hover:bg-[#0E5754] transition-colors"
                 >
                   Apply Atomic Adjustment
                 </button>

@@ -55,7 +55,7 @@ export const ExpiryPage: React.FC = () => {
             value={windowDays}
             onChange={(e) => setWindowDays(Number(e.target.value))}
             aria-label="Near expiry window"
-            className="px-3 py-1.5 text-xs border border-[#E5EAE8] rounded-md bg-white"
+            className="px-4 py-1.5 text-xs border border-[#E5EAE8] rounded-full bg-white"
           >
             <option value={30}>30-Day Window</option>
             <option value={60}>60-Day Window</option>

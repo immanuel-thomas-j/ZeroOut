@@ -69,7 +69,7 @@ export const CommandCentrePage: React.FC = () => {
         <button
           type="button"
           onClick={loadData}
-          className="px-3 py-1.5 bg-white border border-[#F0CACA] rounded-md text-xs font-semibold"
+          className="px-4 py-1.5 bg-white border border-[#F0CACA] rounded-full text-xs font-semibold hover:bg-[#FBEAEA] transition-colors"
         >
           Retry
         </button>
@@ -89,7 +89,7 @@ export const CommandCentrePage: React.FC = () => {
         <button
           type="button"
           onClick={loadData}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E5EAE8] rounded-md text-xs font-medium text-[#172B36] hover:bg-[#F7F8F6]"
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-[#E5EAE8] rounded-full text-xs font-semibold text-[#172B36] hover:bg-[#F7F8F6] transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Refresh Metrics

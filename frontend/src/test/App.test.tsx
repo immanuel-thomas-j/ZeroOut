@@ -9,10 +9,11 @@ describe("MEDIPULSE AI Frontend", () => {
     expect(screen.getByText("CRITICAL")).toBeInTheDocument();
   });
 
-  it("renders LoginPage with Supabase setup prompt when env is unconfigured", () => {
+  it("renders Landing Page with Hackathon Judge Quick Access personas", async () => {
     render(<App />);
-    expect(screen.getByText("MEDIPULSE AI")).toBeInTheDocument();
+    expect(await screen.findByText("MEDIPULSE AI")).toBeInTheDocument();
     expect(screen.getByText("Predict. Prevent. Redistribute.")).toBeInTheDocument();
-    expect(screen.getByText("Supabase Configuration Required")).toBeInTheDocument();
+    expect(screen.getByText("Hackathon Judge Quick Access")).toBeInTheDocument();
+    expect(screen.getByText("Regional Healthcare Coordinator")).toBeInTheDocument();
   });
 });

@@ -121,7 +121,7 @@ export const Layout: React.FC = () => {
             end={to === "/"}
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-md text-[13px] font-medium transition-colors ${
+              `flex items-center gap-3 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors ${
                 isActive
                   ? "bg-[#E5F2EF] text-[#126B68] font-semibold"
                   : "text-[#667781] hover:bg-[#F7F8F6] hover:text-[#172B36]"
@@ -142,7 +142,7 @@ export const Layout: React.FC = () => {
         <button
           type="button"
           onClick={signOut}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium text-[#172B36] bg-white border border-[#E5EAE8] rounded-md hover:bg-[#F7F8F6]"
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-1.5 text-xs font-semibold text-[#172B36] bg-white border border-[#E5EAE8] rounded-full hover:bg-[#F7F8F6] transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" />
           Sign Out
@@ -199,13 +199,13 @@ export const Layout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#E5F2EF] text-[#126B68] text-xs font-medium">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F2EF] text-[#126B68] text-xs font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-[#126B68]" />
               Simulated Clinical Dataset
             </span>
             <NavLink
               to="/predictions"
-              className="relative p-2 rounded-md border border-[#E5EAE8] bg-white hover:bg-[#F7F8F6] text-[#172B36]"
+              className="relative p-2 rounded-full border border-[#E5EAE8] bg-white hover:bg-[#F7F8F6] text-[#172B36] transition-colors"
               aria-label="Active stockout and expiry alerts"
             >
               <Bell className="w-4 h-4" />
