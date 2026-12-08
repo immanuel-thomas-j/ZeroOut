@@ -676,6 +676,23 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Clinical Footer */}
+      <footer className="bg-white border-t border-[#DFEAE7] px-6 py-4 mt-8">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#526B79]">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-[#123047]">MEDIPULSE AI</span>
+            <span>·</span>
+            <span>Clinical Intelligence. Predictive Operations.</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span>Last-Mile Essential Medicine Supply-Chain Platform</span>
+            <span className="px-2 py-0.5 rounded bg-[#F5F8F7] border border-[#DFEAE7] text-[11px] font-medium">
+              Simulated Dataset · 2026
+            </span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

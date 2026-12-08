@@ -234,6 +234,17 @@ export const Layout: React.FC = () => {
             <Outlet />
           </div>
         </main>
+
+        <footer className="border-t border-[#DFEAE7] bg-white/80 px-4 sm:px-6 py-3">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#526B79]">
+            <div>
+              <span className="font-bold text-[#123047]">MEDIPULSE AI</span> · Predict. Prevent. Redistribute.
+            </div>
+            <div>
+              Active Role: <span className="font-semibold text-[#123047]">{roleLabel}</span> · Simulated Clinical Dataset
+            </div>
+          </div>
+        </footer>
       </div>
     </div>
   );

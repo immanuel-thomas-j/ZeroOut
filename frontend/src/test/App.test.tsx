@@ -11,7 +11,7 @@ describe("MEDIPULSE AI Frontend", () => {
 
   it("renders Landing Page with Clinical Intelligence hero and Hackathon Judge Quick Access", async () => {
     render(<App />);
-    expect(await screen.findByText("MEDIPULSE AI")).toBeInTheDocument();
+    expect((await screen.findAllByText("MEDIPULSE AI")).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByText("Preventing Essential Medicine Stockouts Before They Happen.")
     ).toBeInTheDocument();
