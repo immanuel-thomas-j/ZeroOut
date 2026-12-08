@@ -60,6 +60,16 @@ export const Layout: React.FC = () => {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unreadAlerts, setUnreadAlerts] = useState<number>(0);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   useEffect(() => {
     if (!supabase) return;
@@ -121,10 +131,10 @@ export const Layout: React.FC = () => {
             end={to === "/"}
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors ${
+              `flex items-center gap-3 px-3.5 py-2 rounded-full text-[13px] font-medium transition-all duration-150 active:scale-[0.98] ${
                 isActive
-                  ? "bg-[#E5F2EF] text-[#126B68] font-semibold"
-                  : "text-[#667781] hover:bg-[#F7F8F6] hover:text-[#172B36]"
+                  ? "bg-[#E5F2EF] text-[#126B68] font-semibold shadow-2xs"
+                  : "text-[#667781] hover:bg-[#F7F8F6] hover:text-[#172B36] hover:translate-x-0.5"
               }`
             }
           >
@@ -141,11 +151,12 @@ export const Layout: React.FC = () => {
         <div className="text-[11px] text-[#667781] truncate mt-0.5">{roleLabel}</div>
         <button
           type="button"
-          onClick={signOut}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-1.5 text-xs font-semibold text-[#172B36] bg-white border border-[#E5EAE8] rounded-full hover:bg-[#F7F8F6] transition-colors"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#172B36] bg-white border border-[#E5EAE8] rounded-full hover:border-[#F0CACA] hover:bg-[#FBEAEA]/60 hover:text-[#C64C4C] active:scale-[0.97] transition-all duration-150 disabled:opacity-60"
         >
-          <LogOut className="w-3.5 h-3.5" />
-          Sign Out
+          <LogOut className={`w-3.5 h-3.5 ${signingOut ? "animate-spin" : ""}`} />
+          {signingOut ? "Signing out..." : "Sign Out"}
         </button>
       </div>
     </div>
@@ -219,7 +230,9 @@ export const Layout: React.FC = () => {
         </header>
 
         <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
-          <Outlet />
+          <div key={location.pathname} className="animate-page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -46,6 +46,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [activeDemoEmail, setActiveDemoEmail] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,6 +73,7 @@ export const LoginPage: React.FC = () => {
     setInfo(null);
     setEmail(demoEmail);
     setPassword(demoPass);
+    setActiveDemoEmail(demoEmail);
     setSubmitting(true);
     try {
       await signIn(demoEmail, demoPass);
@@ -82,6 +84,7 @@ export const LoginPage: React.FC = () => {
       );
     } finally {
       setSubmitting(false);
+      setActiveDemoEmail(null);
     }
   };
 
@@ -205,15 +208,21 @@ export const LoginPage: React.FC = () => {
                   type="button"
                   disabled={submitting || !isConfigured}
                   onClick={() => handleJudgeDemoLogin(persona.email, persona.pass)}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border border-[#E5EAE8] bg-[#F7F8F6] hover:bg-[#E5F2EF] hover:border-[#C4E1DA] transition-colors text-left disabled:opacity-50"
+                  className="w-full flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border border-[#E5EAE8] bg-[#F7F8F6] hover:bg-[#E5F2EF] hover:border-[#C4E1DA] hover:shadow-2xs active:scale-[0.98] transition-all duration-150 text-left disabled:opacity-50"
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-[#172B36] truncate">
                       {persona.roleLabel}
                     </div>
-                    <div className="text-[11px] text-[#667781] truncate">{persona.scope}</div>
+                    <div className="text-[11px] text-[#667781] truncate">
+                      {activeDemoEmail === persona.email ? "Signing in..." : persona.scope}
+                    </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#126B68] shrink-0" />
+                  <ArrowRight
+                    className={`w-4 h-4 text-[#126B68] shrink-0 transition-transform duration-150 ${
+                      activeDemoEmail === persona.email ? "translate-x-1" : ""
+                    }`}
+                  />
                 </button>
               ))}
             </div>
