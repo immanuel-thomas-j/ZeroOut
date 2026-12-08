@@ -97,7 +97,7 @@ export const CommandCentrePage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-[#667781]">
-          Live network overview calculated from Supabase PostgreSQL inventory, batches, and consumption records.
+          Live network overview across connected facilities, batch inventory, and daily consumption.
         </p>
         <button
           type="button"

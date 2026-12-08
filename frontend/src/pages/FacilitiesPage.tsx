@@ -28,7 +28,7 @@ export const FacilitiesPage: React.FC = () => {
       <div className="px-5 py-4 border-b border-[#E5EAE8]">
         <h2 className="text-sm font-semibold text-[#172B36]">Connected Healthcare Facilities</h2>
         <p className="text-xs text-[#667781]">
-          Regional depots, district hospitals, CHCs, and PHCs managed in Supabase PostgreSQL.
+          Regional depots, district hospitals, community health centres, and primary health centres.
         </p>
       </div>
       {loading ? (

@@ -105,7 +105,7 @@ export const LoginPage: React.FC = () => {
           <div className="flex items-center gap-3 text-xs text-[#667781]">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F7F8F6] border border-[#E5EAE8] font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-[#126B68]" />
-              Supabase Auth + PostgreSQL RLS
+              Multi-Facility Clinical Operations
             </span>
           </div>
         </div>
@@ -124,7 +124,7 @@ export const LoginPage: React.FC = () => {
               Preventing Essential Medicine Stockouts Before They Happen.
             </h1>
             <p className="text-sm sm:text-base text-[#667781] leading-relaxed max-w-2xl">
-              MEDIPULSE AI unifies multi-facility batch tracking, deterministic demand forecasting,
+              MEDIPULSE AI unifies multi-facility batch tracking, demand forecasting,
               FEFO expiry intelligence, and constraint-based stock redistribution into one
               clinical operations platform.
             </p>
@@ -161,7 +161,7 @@ export const LoginPage: React.FC = () => {
               </div>
               <p className="text-xs text-[#667781] leading-relaxed">
                 Constraint-verified inter-facility transfers that strictly protect donor safety
-                stock and execute atomically via PostgreSQL transactions.
+                stock and execute atomically across facilities.
               </p>
             </div>
 
@@ -171,8 +171,8 @@ export const LoginPage: React.FC = () => {
                 What-If & AI Decision Briefing
               </div>
               <p className="text-xs text-[#667781] leading-relaxed">
-                Non-mutating demand-surge stress testing and deterministic AI decision briefings
-                with zero fabricated quantities.
+                Scenario stress testing for demand surges and supply delays alongside
+                data-grounded operational briefings.
               </p>
             </div>
           </div>
@@ -182,7 +182,7 @@ export const LoginPage: React.FC = () => {
               Simulated Clinical Dataset
             </span>
             <span>
-              4 facilities · 20 essential medicines · 180 days of consumption history · 13 RLS-protected tables
+              4 facilities · 20 essential medicines · 180 days of consumption history
             </span>
           </div>
         </div>

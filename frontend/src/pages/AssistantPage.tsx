@@ -55,7 +55,7 @@ export const AssistantPage: React.FC = () => {
           </h2>
         </div>
         <p className="text-xs text-[#667781] mb-4">
-          All explanations are grounded strictly in deterministic backend calculations from live Supabase inventory, FEFO expiry, and redistribution constraints.
+          Explanations are grounded in live facility inventory, FEFO expiry windows, and transfer constraints.
         </p>
 
         <div className="flex flex-wrap gap-2 mb-4">
@@ -104,7 +104,7 @@ export const AssistantPage: React.FC = () => {
         <div className="bg-white border border-[#E5EAE8] rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between border-b border-[#E5EAE8] pb-3">
             <span className="text-xs font-semibold text-[#126B68] uppercase tracking-wider">
-              Grounded Decision Briefing ({response.mode})
+              Supply-Chain Decision Briefing
             </span>
             <div className="flex gap-3 text-[11px] text-[#667781]">
               <span>Critical: {response.evidence.critical_count}</span>
