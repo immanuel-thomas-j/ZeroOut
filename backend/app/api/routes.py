@@ -66,6 +66,23 @@ def _compute_all_predictions(snapshot: Dict[str, Any]) -> List[StockoutPredictio
     return preds
 
 
+def _compute_expiry_items(
+    snapshot: Dict[str, Any],
+    preds: List[StockoutPrediction],
+    near_expiry_days: int = 90,
+):
+    """Compute batch-level FEFO expiry analysis from a loaded snapshot and predictions."""
+    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in preds}
+    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
+    return analyze_facility_medicine_batches(
+        batches=snapshot["batches"],
+        facility_names=facility_names,
+        medicine_info=snapshot["medicines_by_id"],
+        forecast_by_pair=forecast_by_pair,
+        near_expiry_days=near_expiry_days,
+    )
+
+
 @router.get("/health")
 def health_check(settings: Settings = Depends(get_settings)):
     """Service health and Supabase connection readiness."""
@@ -103,15 +120,7 @@ def get_command_centre(user: CurrentUser = Depends(get_current_user)):
     assert client is not None
     snapshot = load_supply_chain_snapshot(client)
     predictions = _compute_all_predictions(snapshot)
-
-    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in predictions}
-    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
-    expiry_items = analyze_facility_medicine_batches(
-        batches=snapshot["batches"],
-        facility_names=facility_names,
-        medicine_info=snapshot["medicines_by_id"],
-        forecast_by_pair=forecast_by_pair,
-    )
+    expiry_items = _compute_expiry_items(snapshot, predictions)
     proposals = optimize_redistribution(
         predictions=predictions,
         batches=snapshot["batches"],
@@ -213,16 +222,7 @@ def get_expiry_intelligence(
     assert client is not None
     snapshot = load_supply_chain_snapshot(client)
     preds = _compute_all_predictions(snapshot)
-    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in preds}
-    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
-
-    items = analyze_facility_medicine_batches(
-        batches=snapshot["batches"],
-        facility_names=facility_names,
-        medicine_info=snapshot["medicines_by_id"],
-        forecast_by_pair=forecast_by_pair,
-        near_expiry_days=near_expiry_days,
-    )
+    items = _compute_expiry_items(snapshot, preds, near_expiry_days=near_expiry_days)
     if facility_id:
         items = [i for i in items if i.facility_id == facility_id]
     return [i.model_dump(mode="json") for i in items]
@@ -267,14 +267,7 @@ def get_network_intelligence(user: CurrentUser = Depends(get_current_user)):
     assert client is not None
     snapshot = load_supply_chain_snapshot(client)
     preds = _compute_all_predictions(snapshot)
-    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in preds}
-    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
-    expiry_items = analyze_facility_medicine_batches(
-        batches=snapshot["batches"],
-        facility_names=facility_names,
-        medicine_info=snapshot["medicines_by_id"],
-        forecast_by_pair=forecast_by_pair,
-    )
+    expiry_items = _compute_expiry_items(snapshot, preds)
     return compute_network_interventions(
         predictions=preds,
         expiry_items=expiry_items,
@@ -543,14 +536,7 @@ async def query_ai_assistant(
     if req.medicine_id:
         preds = [p for p in preds if p.medicine_id == req.medicine_id]
 
-    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in preds}
-    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
-    expiry_items = analyze_facility_medicine_batches(
-        batches=snapshot["batches"],
-        facility_names=facility_names,
-        medicine_info=snapshot["medicines_by_id"],
-        forecast_by_pair=forecast_by_pair,
-    )
+    expiry_items = _compute_expiry_items(snapshot, preds)
     proposals = optimize_redistribution(
         predictions=preds,
         batches=snapshot["batches"],
