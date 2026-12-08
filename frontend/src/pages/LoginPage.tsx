@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Building2,
   Check,
+  ChevronRight,
   ClipboardList,
   Clock,
   Eye,
@@ -17,6 +18,16 @@ import {
   Sliders,
   UserPlus,
 } from "lucide-react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { useAuth } from "../contexts/AuthContext";
 
 const DEMO_PERSONAS = [
@@ -53,30 +64,64 @@ const FEATURE_CARDS = [
   {
     title: "Predictive Stockout Engine",
     description:
-      "Exponential smoothing forecasts, dynamic reorder points, and coverage horizons from consumption history.",
+      "Exponential smoothing forecasts, dynamic reorder points, and coverage horizons.",
     icon: Activity,
     iconWrap: "bg-[#E7F4F1] text-[#087E78] border-[#C5E4DD]",
   },
   {
     title: "Contextual FEFO Expiry",
     description:
-      "Separates expected local consumption before expiry from true wastage risk to surface redistributable stock.",
+      "Separates expected local consumption from true wastage risk to surface transfers.",
     icon: Clock,
     iconWrap: "bg-[#EAF1F8] text-[#2B649A] border-[#CADCEE]",
   },
   {
     title: "Smart Redistribution",
     description:
-      "Constraint-verified inter-facility transfers that strictly protect donor safety stock and execute atomically.",
+      "Constraint-verified inter-facility transfers that strictly protect donor safety stock.",
     icon: ArrowLeftRight,
     iconWrap: "bg-[#E7F5EE] text-[#157A4C] border-[#C3E6D3]",
   },
   {
     title: "What-If & Decision Briefing",
     description:
-      "Non-mutating demand-surge stress testing paired with actionable, data-grounded supply recommendations.",
+      "Non-mutating demand-surge stress testing paired with data-grounded briefings.",
     icon: Sliders,
     iconWrap: "bg-[#FDF3E3] text-[#B87A1E] border-[#F2DFBE]",
+  },
+];
+
+const SNAPSHOT_FORECAST_DATA = [
+  { day: "D1", baseline: 210, recovery: 210 },
+  { day: "D3", baseline: 174, recovery: 174 },
+  { day: "D5", baseline: 138, recovery: 138 },
+  { day: "D7", baseline: 102, recovery: 102 },
+  { day: "D9", baseline: 66, recovery: 198 },
+  { day: "D11", baseline: 30, recovery: 164 },
+  { day: "D14", baseline: 0, recovery: 122 },
+];
+
+const FACILITY_READINESS = [
+  {
+    id: "depot",
+    name: "Central Depot",
+    status: "Surplus Ready",
+    badgeClass: "bg-[#E7F4F1]/80 border-[#C5E4DD] text-[#087E78]",
+    detail: "Amoxicillin 500mg: 1,180 usable units (+420 above safety buffer) ready for dispatch.",
+  },
+  {
+    id: "district",
+    name: "District Hospital",
+    status: "Near-Expiry FEFO",
+    badgeClass: "bg-[#FDF3E3]/85 border-[#F2DFBE] text-[#9E6B1E]",
+    detail: "2 batches expiring within 35 days flagged for FEFO prioritization or transfer.",
+  },
+  {
+    id: "phc",
+    name: "Ramanagara PHC",
+    status: "Transfer Needed",
+    badgeClass: "bg-[#FBECEC]/85 border-[#F2CACA] text-[#B93838]",
+    detail: "2.4 days of Amoxicillin cover remaining; +140 unit transfer scheduled on Day 7.",
   },
 ];
 
@@ -84,6 +129,7 @@ export const LoginPage: React.FC = () => {
   const { signIn, signUp, isConfigured } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>("coordinator");
+  const [activeFacilityId, setActiveFacilityId] = useState<string>("phc");
   const [email, setEmail] = useState(DEMO_PERSONAS[0].email);
   const [password, setPassword] = useState(DEMO_PERSONAS[0].pass);
   const [showPassword, setShowPassword] = useState(false);
@@ -95,6 +141,8 @@ export const LoginPage: React.FC = () => {
 
   const selectedPersona =
     DEMO_PERSONAS.find((p) => p.id === selectedPersonaId) ?? DEMO_PERSONAS[0];
+  const selectedFacility =
+    FACILITY_READINESS.find((f) => f.id === activeFacilityId) ?? FACILITY_READINESS[2];
 
   const handleSelectPersona = (persona: (typeof DEMO_PERSONAS)[number]) => {
     setSelectedPersonaId(persona.id);
@@ -155,18 +203,18 @@ export const LoginPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5 text-xs">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#E7F4F1] text-[#087E78] font-semibold border border-[#C5E4DD]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#087E78] animate-pulse" />
-              Live Supply Network · Simulated Dataset
+              <span className="w-1.5 h-1.5 rounded-full bg-[#087E78]" />
+              Interactive Demo · Simulated Clinical Dataset
             </span>
           </div>
         </div>
       </header>
 
       {/* Main Hero + Unified Auth Grid */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left Column: Hero, Dataset Indicators, Clinical Mini-Analytics, Feature Cards */}
-        <div className="lg:col-span-7 space-y-7">
-          <div className="space-y-4">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Left Column: Hero, Dataset Indicators, Clinical Intelligence Snapshot, Feature Cards */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-3.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#DFEAE7] text-[#123047] text-xs font-semibold shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#087E78]" />
               MEDIPULSE AI · Predict. Prevent. Redistribute.
@@ -204,104 +252,136 @@ export const LoginPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Subtle Clinical Intelligence Visualization */}
-          <div className="bg-white border border-[#DFEAE7] rounded-2xl p-5 shadow-[0_2px_8px_rgba(18,48,71,0.04)] space-y-4">
+          {/* Regional Supply Intelligence Snapshot */}
+          <div className="mt-2 bg-white border border-[#DFEAE7] rounded-2xl p-5 shadow-[0_2px_10px_rgba(18,48,71,0.04)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[#123047]">
                   Regional Supply Intelligence Snapshot
                 </div>
                 <div className="text-[11px] text-[#526B79]">
-                  Forecasted coverage trajectory, FEFO expiry watchlist &amp; facility transfer readiness
+                  Amoxicillin 500mg · 14-day stockout forecast &amp; Day 7 redistribution intervention
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-md bg-[#E7F4F1] text-[#087E78] text-[11px] font-semibold">
-                FEFO &amp; Safety-Stock Guarded
+              <span className="px-2.5 py-1 rounded-md bg-[#E7F4F1] text-[#087E78] text-[11px] font-semibold border border-[#C5E4DD]">
+                Safety Stock: 80 units
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-              {/* Mini Stock & Forecast Sparkline */}
-              <div className="sm:col-span-7 bg-[#F5F8F7] border border-[#DFEAE7] rounded-xl p-3.5">
-                <div className="flex items-center justify-between text-[11px] mb-2">
-                  <span className="font-semibold text-[#123047]">
-                    Amoxicillin 500mg · 14d Forecast Horizon
-                  </span>
-                  <span className="font-semibold text-[#D69B43]">Reorder Alert</span>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+              {/* Interactive Recharts Forecast Chart */}
+              <div className="md:col-span-7 bg-[#F5F8F7] border border-[#DFEAE7] rounded-xl p-3.5 flex flex-col justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#526B79] mb-2">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#123047]">
+                      <span className="w-3 h-0.5 bg-[#087E78]" /> Baseline Depletion
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#2B649A]">
+                      <span className="w-3 border-t-2 border-dashed border-[#2B649A]" /> Post-Transfer
+                    </span>
+                  </div>
+                  <span className="font-semibold text-[#D69B43]">Day 7 Transfer</span>
                 </div>
-                <svg
-                  viewBox="0 0 260 64"
-                  className="w-full h-16 overflow-visible"
-                  aria-label="Stock coverage forecast trend"
-                >
-                  <line
-                    x1="0"
-                    y1="44"
-                    x2="260"
-                    y2="44"
-                    stroke="#D69B43"
-                    strokeWidth="1.2"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    d="M0,14 L42,18 L84,22 L126,29 L168,36 L210,47 L260,56"
-                    fill="none"
-                    stroke="#087E78"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M168,36 L210,22 L260,18"
-                    fill="none"
-                    stroke="#2B649A"
-                    strokeWidth="2"
-                    strokeDasharray="3 3"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="168" cy="36" r="3.5" fill="#087E78" />
-                  <circle cx="260" cy="18" r="3.5" fill="#2B649A" />
-                </svg>
-                <div className="flex items-center justify-between text-[10px] text-[#526B79] mt-1">
-                  <span>Baseline depletion</span>
-                  <span className="text-[#2B649A] font-medium">Post-redistribution recovery</span>
+
+                <div className="h-36 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart
+                      data={SNAPSHOT_FORECAST_DATA}
+                      margin={{ top: 6, right: 8, left: -24, bottom: 0 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#DFEAE7" vertical={false} />
+                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#526B79" }} />
+                      <YAxis tick={{ fontSize: 10, fill: "#526B79" }} />
+                      <Tooltip
+                        contentStyle={{
+                          fontSize: "11px",
+                          borderRadius: "8px",
+                          border: "1px solid #DFEAE7",
+                        }}
+                      />
+                      <ReferenceLine
+                        y={80}
+                        stroke="#D69B43"
+                        strokeDasharray="3 3"
+                      />
+                      <ReferenceLine
+                        x="D7"
+                        stroke="#2B649A"
+                        strokeDasharray="4 4"
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="baseline"
+                        name="Baseline Units"
+                        stroke="#087E78"
+                        strokeWidth={2.2}
+                        dot={{ r: 2.5, fill: "#087E78" }}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="recovery"
+                        name="Post-Transfer Units"
+                        stroke="#2B649A"
+                        strokeWidth={2.2}
+                        strokeDasharray="5 4"
+                        dot={{ r: 2.5, fill: "#2B649A" }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
 
-              {/* Mini Interconnected Facility Nodes */}
-              <div className="sm:col-span-5 space-y-2">
-                <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#E7F4F1]/70 border border-[#C5E4DD] text-xs">
-                  <span className="font-semibold text-[#123047]">Central Depot</span>
-                  <span className="text-[11px] font-semibold text-[#087E78]">Surplus Ready</span>
+              {/* Clickable Network Readiness Indicator */}
+              <div className="md:col-span-5 flex flex-col justify-between space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#526B79]">
+                  Network Readiness
                 </div>
-                <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FDF3E3]/80 border border-[#F2DFBE] text-xs">
-                  <span className="font-semibold text-[#123047]">District Hospital</span>
-                  <span className="text-[11px] font-semibold text-[#9E6B1E]">Near-Expiry FEFO</span>
+                <div className="space-y-1.5">
+                  {FACILITY_READINESS.map((fac) => {
+                    const active = activeFacilityId === fac.id;
+                    return (
+                      <button
+                        key={fac.id}
+                        type="button"
+                        onClick={() => setActiveFacilityId(fac.id)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border text-xs transition-all duration-150 ${
+                          fac.badgeClass
+                        } ${active ? "ring-1 ring-[#123047]/25 shadow-2xs" : "opacity-85 hover:opacity-100"}`}
+                      >
+                        <span className="font-semibold text-[#123047]">{fac.name}</span>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold">
+                          {fac.status}
+                          <ChevronRight className="w-3 h-3" />
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[#FBECEC]/80 border border-[#F2CACA] text-xs">
-                  <span className="font-semibold text-[#123047]">Ramanagara PHC</span>
-                  <span className="text-[11px] font-semibold text-[#B93838]">Transfer Needed</span>
+                <div className="p-2.5 rounded-lg bg-[#F5F8F7] border border-[#DFEAE7] text-[11px] text-[#526B79] leading-snug">
+                  <span className="font-semibold text-[#123047]">{selectedFacility.name}: </span>
+                  {selectedFacility.detail}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Four Redesigned Feature Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Four Compact Redesigned Feature Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {FEATURE_CARDS.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.title}
-                  className="bg-white border border-[#DFEAE7] rounded-xl p-4 shadow-[0_1px_2px_rgba(18,48,71,0.04)] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(18,48,71,0.06)] transition-all duration-150 flex items-start gap-3.5"
+                  className="bg-white border border-[#DFEAE7] rounded-xl p-3.5 shadow-[0_1px_2px_rgba(18,48,71,0.04)] hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(18,48,71,0.06)] transition-all duration-150 flex items-start gap-3"
                 >
                   <div
-                    className={`w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0 ${card.iconWrap}`}
+                    className={`w-8 h-8 rounded-[10px] border flex items-center justify-center shrink-0 ${card.iconWrap}`}
                   >
                     <Icon className="w-4 h-4" />
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     <h2 className="text-[13px] font-bold text-[#123047]">{card.title}</h2>
-                    <p className="text-xs text-[#526B79] leading-relaxed">{card.description}</p>
+                    <p className="text-xs text-[#526B79] leading-snug">{card.description}</p>
                   </div>
                 </div>
               );
@@ -313,7 +393,7 @@ export const LoginPage: React.FC = () => {
         <div className="lg:col-span-5">
           <div className="bg-white border border-[#DFEAE7] rounded-2xl overflow-hidden shadow-[0_8px_24px_rgba(18,48,71,0.06)]">
             {/* Upper Connected Section: Tinted Mint Judge Quick Access */}
-            <div className="bg-[#E7F4F1]/75 border-b border-[#D2E6E0] p-5 space-y-3">
+            <div className="bg-[#E7F4F1]/80 border-b border-[#D2E6E0] p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-[#123047]">
@@ -335,10 +415,10 @@ export const LoginPage: React.FC = () => {
                   return (
                     <div
                       key={persona.id}
-                      className={`rounded-xl border transition-all duration-150 p-3 flex items-center justify-between gap-3 ${
+                      className={`rounded-xl border transition-all duration-200 p-3 flex items-center justify-between gap-3 ${
                         isSelected
-                          ? "bg-white border-[#087E78] shadow-[0_2px_8px_rgba(8,126,120,0.10)]"
-                          : "bg-white/75 border-[#D2E6E0] hover:bg-white hover:border-[#087E78]/50"
+                          ? "bg-[#F3FAF8] border-[#087E78] ring-1 ring-[#087E78]/20 shadow-[0_2px_10px_rgba(8,126,120,0.12)]"
+                          : "bg-white/80 border-[#D2E6E0] hover:bg-white hover:border-[#087E78]/50"
                       }`}
                     >
                       <button
@@ -347,7 +427,7 @@ export const LoginPage: React.FC = () => {
                         className="flex items-center gap-3 min-w-0 flex-1 text-left"
                       >
                         <div
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-200 ${
                             isSelected
                               ? "bg-[#087E78] text-white"
                               : "bg-[#E7F4F1] text-[#087E78]"
@@ -387,7 +467,7 @@ export const LoginPage: React.FC = () => {
                     {mode === "signin" ? "Operator Sign In" : "Register Operator"}
                   </h2>
                   {mode === "signin" && (
-                    <p className="text-[11px] text-[#526B79] mt-0.5">
+                    <p className="text-[11px] text-[#526B79] mt-0.5 transition-all duration-200">
                       Connected profile:{" "}
                       <span className="font-semibold text-[#087E78]">
                         {selectedPersona.roleLabel}
