@@ -1,4 +1,4 @@
-# Testing Strategy & Verification — MEDIPULSE AI
+# Testing Strategy & Verification — ZeroOut
 
 ## Backend Test Suite (`backend/tests/`)
 Executed with `pytest`:

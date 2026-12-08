@@ -8,7 +8,7 @@ from supabase import Client, create_client
 
 
 class Settings(BaseSettings):
-    """Typed environment configuration for MEDIPULSE AI backend."""
+    """Typed environment configuration for ZeroOut backend."""
 
     supabase_url: str = ""
     supabase_service_role_key: str = ""

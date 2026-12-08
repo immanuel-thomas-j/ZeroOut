@@ -1,4 +1,4 @@
--- MEDIPULSE AI — Core Relational Schema
+-- ZeroOut — Core Relational Schema
 -- Migration 001: Tables, Constraints, and Indexes
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

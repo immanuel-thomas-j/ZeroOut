@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import App from "../App";
 import { RiskBadge } from "../components/RiskBadge";
 
-describe("MEDIPULSE AI Frontend", () => {
+describe("ZeroOut Frontend", () => {
   it("renders RiskBadge with accessible label", () => {
     render(<RiskBadge level="CRITICAL" />);
     expect(screen.getByText("CRITICAL")).toBeInTheDocument();
@@ -11,7 +11,7 @@ describe("MEDIPULSE AI Frontend", () => {
 
   it("renders Landing Page with Clinical Intelligence hero and Hackathon Judge Quick Access", async () => {
     render(<App />);
-    expect((await screen.findAllByText("MEDIPULSE AI")).length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText("ZeroOut")).length).toBeGreaterThanOrEqual(1);
     expect(
       screen.getByText("Preventing Essential Medicine Stockouts Before They Happen.")
     ).toBeInTheDocument();

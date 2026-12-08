@@ -1,5 +1,5 @@
 """
-MEDIPULSE AI — Reproducible Synthetic Dataset Seeder for Supabase
+ZeroOut — Reproducible Synthetic Dataset Seeder for Supabase
 ==================================================================
 Seeds:
 - 4 simulated healthcare facilities (with explicit simulated coordinates)
@@ -347,7 +347,7 @@ def main() -> None:
         except Exception as exc:
             print(f"   Demo user {email} skipped/exists: {exc}")
 
-    print("DONE! MEDIPULSE AI synthetic dataset seeded successfully.")
+    print("DONE! ZeroOut synthetic dataset seeded successfully.")
 
 
 if __name__ == "__main__":

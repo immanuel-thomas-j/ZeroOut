@@ -1,4 +1,4 @@
--- MEDIPULSE AI — Triggers, Inventory Sync, and Atomic Stock Transactions
+-- ZeroOut — Triggers, Inventory Sync, and Atomic Stock Transactions
 -- Migration 002: RPCs and Integrity Triggers
 
 -- 1. Automatic updated_at timestamp trigger

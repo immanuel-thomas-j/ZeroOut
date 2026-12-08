@@ -38,7 +38,7 @@ export const ProcurementPage: React.FC = () => {
           medicine_id: r.medicine_id,
           quantity_ordered: r.recommended_order_qty,
           unit_cost_usd: r.unit_cost_usd,
-          notes: "Generated from MEDIPULSE AI Intelligent Procurement Plan",
+          notes: "Generated from ZeroOut Intelligent Procurement Plan",
         }),
       });
       const msg = `Created Purchase Order ${res.po_number} for ${r.recommended_order_qty} units of ${r.medicine_name}.`;

@@ -186,7 +186,7 @@ async def answer_decision_query(
     }
 
     system_prompt = (
-        "You are MEDIPULSE AI Decision Assistant for healthcare supply-chain operations. "
+        "You are ZeroOut Decision Assistant for healthcare supply-chain operations. "
         "Answer ONLY using the verified deterministic JSON facts provided. Never invent quantities, "
         "batch numbers, or predictions. Explain clearly and concisely why items are at risk, "
         "which transfers are feasible without violating safety stock, and what actions to prioritize."

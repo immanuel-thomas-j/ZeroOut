@@ -1,4 +1,4 @@
-# Algorithmic Specifications — MEDIPULSE AI
+# Algorithmic Specifications — ZeroOut
 
 ## 1. Demand Forecasting & Stockout Prediction (`app/engines/forecasting.py`)
 

@@ -1,4 +1,4 @@
-"""MEDIPULSE AI — FastAPI Application Entrypoint."""
+"""ZeroOut — FastAPI Application Entrypoint."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,7 +9,7 @@ from app.core.config import get_settings
 settings = get_settings()
 
 app = FastAPI(
-    title="MEDIPULSE AI — Healthcare Supply Intelligence API",
+    title="ZeroOut — Healthcare Supply Intelligence API",
     description="Predict. Prevent. Redistribute. Last-mile essential medicine supply-chain platform.",
     version="1.0.0",
 )

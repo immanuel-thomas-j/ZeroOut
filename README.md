@@ -1,8 +1,8 @@
-# MEDIPULSE AI — Predict. Prevent. Redistribute.
+# ZeroOut — Predict. Prevent. Redistribute.
 
 **Addressing "The Last-Mile Healthcare Crisis: Preventing Essential Medicine Stockouts Before They Happen."**
 
-MEDIPULSE AI is an enterprise-grade, multi-facility healthcare supply-chain intelligence platform built with **React + TypeScript + Tailwind CSS**, **FastAPI (Python)**, and **Supabase PostgreSQL + Auth + RLS + Realtime**.
+ZeroOut is an enterprise-grade, multi-facility healthcare supply-chain intelligence platform built with **React + TypeScript + Tailwind CSS**, **FastAPI (Python)**, and **Supabase PostgreSQL + Auth + RLS + Realtime**.
 
 ---
 

@@ -1,4 +1,4 @@
-# System Architecture — MEDIPULSE AI
+# System Architecture — ZeroOut
 
 ## 1. High-Level Architecture
 

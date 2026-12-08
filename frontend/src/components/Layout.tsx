@@ -120,7 +120,7 @@ export const Layout: React.FC = () => {
             <ClipboardList className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-sm font-bold tracking-tight text-[#123047]">MEDIPULSE AI</div>
+            <div className="text-sm font-bold tracking-tight text-[#123047]">ZeroOut</div>
             <div className="text-[11px] font-medium text-[#087E78]">Clinical Supply Intelligence</div>
           </div>
         </div>
@@ -203,7 +203,7 @@ export const Layout: React.FC = () => {
             </button>
             <div>
               <div className="text-[11px] font-medium text-[#526B79] uppercase tracking-wider">
-                MEDIPULSE AI / {currentTitle}
+                ZeroOut / {currentTitle}
               </div>
               <h1 className="text-lg font-bold text-[#123047] leading-tight">{currentTitle}</h1>
             </div>
@@ -238,7 +238,7 @@ export const Layout: React.FC = () => {
         <footer className="border-t border-[#DFEAE7] bg-white/80 px-4 sm:px-6 py-3">
           <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#526B79]">
             <div>
-              <span className="font-bold text-[#123047]">MEDIPULSE AI</span> · Predict. Prevent. Redistribute.
+              <span className="font-bold text-[#123047]">ZeroOut</span> · Predict. Prevent. Redistribute.
             </div>
             <div>
               Active Role: <span className="font-semibold text-[#123047]">{roleLabel}</span> · Simulated Clinical Dataset

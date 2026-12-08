@@ -1,4 +1,4 @@
-"""Typed Pydantic contracts for MEDIPULSE AI."""
+"""Typed Pydantic contracts for ZeroOut."""
 
 from datetime import date, datetime
 from typing import Any, Dict, List, Literal, Optional

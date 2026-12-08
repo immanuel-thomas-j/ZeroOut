@@ -1,4 +1,4 @@
-"""Unified FastAPI v1 REST routes for MEDIPULSE AI."""
+"""Unified FastAPI v1 REST routes for ZeroOut."""
 
 from datetime import date, datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -78,7 +78,7 @@ def health_check(settings: Settings = Depends(get_settings)):
 
     return {
         "status": "ok",
-        "service": "MEDIPULSE AI",
+        "service": "ZeroOut",
         "supabase_configured": settings.is_supabase_configured,
         "supabase_connected": connected,
         "llm_configured": bool(settings.llm_api_key),

@@ -1,4 +1,4 @@
-"""Supabase data access and snapshot loader for MEDIPULSE AI."""
+"""Supabase data access and snapshot loader for ZeroOut."""
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone

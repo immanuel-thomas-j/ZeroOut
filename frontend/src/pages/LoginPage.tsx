@@ -197,7 +197,7 @@ export const LoginPage: React.FC = () => {
               <ClipboardList className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-sm font-bold tracking-tight text-[#123047]">MEDIPULSE AI</div>
+              <div className="text-sm font-bold tracking-tight text-[#123047]">ZeroOut</div>
               <div className="text-[11px] font-medium text-[#087E78]">
                 Clinical Intelligence. Predictive Operations.
               </div>
@@ -220,7 +220,7 @@ export const LoginPage: React.FC = () => {
           <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-white border border-[#DFEAE7] text-[#123047] text-xs font-semibold shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-[#087E78]" />
-              MEDIPULSE AI · Predict. Prevent. Redistribute.
+              ZeroOut · Predict. Prevent. Redistribute.
             </div>
 
             <h1 className="text-3xl sm:text-[42px] font-bold tracking-tight text-[#123047] leading-[1.12]">
@@ -681,7 +681,7 @@ export const LoginPage: React.FC = () => {
       <footer className="bg-white border-t border-[#DFEAE7] px-6 py-4 mt-8">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[#526B79]">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#123047]">MEDIPULSE AI</span>
+            <span className="font-bold text-[#123047]">ZeroOut</span>
             <span>·</span>
             <span>Clinical Intelligence. Predictive Operations.</span>
           </div>
