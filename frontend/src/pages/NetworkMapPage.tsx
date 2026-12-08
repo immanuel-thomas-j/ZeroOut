@@ -5,6 +5,14 @@ import type { CommandCentreData, RedistributionProposal } from "../types/domain"
 import { Skeleton } from "../components/Skeleton";
 import { ServiceStatusState } from "../components/ServiceStatusState";
 
+const escapeHtml = (val: string): string =>
+  val
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export const NetworkMapPage: React.FC = () => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
@@ -66,9 +74,9 @@ export const NetworkMapPage: React.FC = () => {
       })
         .bindPopup(
           `<div style="font-family:Inter,sans-serif;font-size:12px;">
-            <strong>${f.name}</strong><br/>
-            Type: ${f.facility_type} | District: ${f.district}<br/>
-            Status: <b>${f.health_status}</b><br/>
+            <strong>${escapeHtml(f.name)}</strong><br/>
+            Type: ${escapeHtml(f.facility_type)} | District: ${escapeHtml(f.district)}<br/>
+            Status: <b>${escapeHtml(f.health_status)}</b><br/>
             Usable Stock: ${f.total_usable_stock.toLocaleString()} units<br/>
             Critical SKUs: ${f.critical_skus}
           </div>`
@@ -88,8 +96,8 @@ export const NetworkMapPage: React.FC = () => {
           .bindPopup(
             `<div style="font-family:Inter,sans-serif;font-size:12px;">
               <strong>Recommended Transfer</strong><br/>
-              ${p.medicine_name}: ${p.quantity} units<br/>
-              ${p.source_facility_name} &rarr; ${p.destination_facility_name}<br/>
+              ${escapeHtml(p.medicine_name)}: ${p.quantity} units<br/>
+              ${escapeHtml(p.source_facility_name)} &rarr; ${escapeHtml(p.destination_facility_name)}<br/>
               ${p.distance_km} km (~${p.estimated_transit_hours}h)
             </div>`
           )
