@@ -192,30 +192,40 @@ async def answer_decision_query(
         "which transfers are feasible without violating safety stock, and what actions to prioritize."
     )
 
-    try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            resp = await client.post(
-                f"{settings.llm_api_base_url.rstrip('/')}/chat/completions",
-                headers={"Authorization": f"Bearer {settings.llm_api_key}"},
-                json={
-                    "model": settings.llm_model,
-                    "temperature": 0.1,
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {
-                            "role": "user",
-                            "content": f"Verified Facts:\n{json.dumps(context_payload)}\n\nQuestion: {question}",
-                        },
-                    ],
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            content = data["choices"][0]["message"]["content"]
-            return {
-                "answer": content,
-                "mode": f"llm_grounded:{settings.llm_model}",
-                "evidence": deterministic["evidence"],
-            }
-    except Exception:
-        return deterministic
+    fallback_models = ["openai/gpt-oss-20b", "qwen/qwen3.8-27b", "openai/gpt-oss-120b", "allam-2-7b"]
+    candidate_models: List[str] = []
+    for m in [settings.llm_model, *fallback_models]:
+        if m and m not in candidate_models:
+            candidate_models.append(m)
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        for model_name in candidate_models:
+            try:
+                resp = await client.post(
+                    f"{settings.llm_api_base_url.rstrip('/')}/chat/completions",
+                    headers={"Authorization": f"Bearer {settings.llm_api_key}"},
+                    json={
+                        "model": model_name,
+                        "temperature": 0.1,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {
+                                "role": "user",
+                                "content": f"Verified Facts:\n{json.dumps(context_payload)}\n\nQuestion: {question}",
+                            },
+                        ],
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                content = data["choices"][0]["message"]["content"]
+                if content:
+                    return {
+                        "answer": content,
+                        "mode": f"llm_grounded:{model_name}",
+                        "evidence": deterministic["evidence"],
+                    }
+            except Exception:
+                continue
+
+    return deterministic
