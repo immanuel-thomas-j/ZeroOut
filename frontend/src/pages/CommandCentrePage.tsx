@@ -25,6 +25,7 @@ import { useToast } from "../contexts/ToastContext";
 import type { CommandCentreData } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { ChartPanelSkeleton, KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 interface NetworkImpactSummary {
   ranked_interventions_count: number;
@@ -101,19 +102,8 @@ export const CommandCentrePage: React.FC = () => {
     );
   }
 
-  if (error) {
-    return (
-      <div className="p-6 bg-[#FBEAEA] border border-[#F0CACA] rounded-xl text-sm text-[#B93838] flex items-center justify-between">
-        <span>{error}</span>
-        <button
-          type="button"
-          onClick={() => loadData(true)}
-          className="px-4 py-1.5 bg-white border border-[#F0CACA] rounded-[10px] text-xs font-semibold hover:bg-[#FBEAEA] transition-colors"
-        >
-          Retry
-        </button>
-      </div>
-    );
+  if (error && !data) {
+    return <ServiceStatusState message={error} onRetry={() => loadData(true)} />;
   }
 
   if (!data) return null;

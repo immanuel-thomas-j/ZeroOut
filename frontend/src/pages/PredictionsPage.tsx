@@ -15,6 +15,7 @@ import { useToast } from "../contexts/ToastContext";
 import type { StockoutPrediction } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { ChartPanelSkeleton, TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 export const PredictionsPage: React.FC = () => {
   const { showToast } = useToast();
@@ -22,16 +23,27 @@ export const PredictionsPage: React.FC = () => {
   const [selected, setSelected] = useState<StockoutPrediction | null>(null);
   const [riskFilter, setRiskFilter] = useState<string>("ALL");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadPredictions = () => {
     setLoading(true);
+    setError(null);
     apiRequest<StockoutPrediction[]>("/predictions")
       .then((res) => {
         setPredictions(res);
         if (res.length > 0) setSelected(res[0]);
       })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load predictions."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadPredictions();
   }, []);
+
+  if (error && predictions.length === 0) {
+    return <ServiceStatusState message={error} onRetry={loadPredictions} />;
+  }
 
   const visible = predictions.filter((p) => riskFilter === "ALL" || p.risk_level === riskFilter);
 

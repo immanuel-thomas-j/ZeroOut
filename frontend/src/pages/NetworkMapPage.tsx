@@ -3,21 +3,30 @@ import L from "leaflet";
 import { apiRequest } from "../lib/api";
 import type { CommandCentreData, RedistributionProposal } from "../types/domain";
 import { Skeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 export const NetworkMapPage: React.FC = () => {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
   const [summary, setSummary] = useState<CommandCentreData | null>(null);
   const [proposals, setProposals] = useState<RedistributionProposal[]>([]);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadMapData = () => {
+    setError(null);
     Promise.all([
       apiRequest<CommandCentreData>("/command-centre"),
       apiRequest<RedistributionProposal[]>("/redistribution/proposals"),
-    ]).then(([cc, props]) => {
-      setSummary(cc);
-      setProposals(props);
-    });
+    ])
+      .then(([cc, props]) => {
+        setSummary(cc);
+        setProposals(props);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load network map."));
+  };
+
+  useEffect(() => {
+    loadMapData();
   }, []);
 
   useEffect(() => {
@@ -88,11 +97,15 @@ export const NetworkMapPage: React.FC = () => {
       }
     });
 
-    return () => {
+  return () => {
       map.remove();
       leafletMapRef.current = null;
     };
   }, [summary, proposals]);
+
+  if (error && !summary) {
+    return <ServiceStatusState message={error} onRetry={loadMapData} />;
+  }
 
   return (
     <div className="space-y-4">

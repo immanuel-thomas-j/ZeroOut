@@ -15,6 +15,7 @@ import { apiRequest } from "../lib/api";
 import { useToast } from "../contexts/ToastContext";
 import { RiskBadge } from "../components/RiskBadge";
 import { KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 interface CounterfactualScenario {
   label: string;
@@ -89,15 +90,19 @@ export const NetworkIntelligencePage: React.FC = () => {
   const { showToast } = useToast();
   const [data, setData] = useState<NetworkIntelligenceData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [queuedKeys, setQueuedKeys] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   const loadData = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await apiRequest<NetworkIntelligenceData>("/network-intelligence");
       setData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load network intelligence.");
     } finally {
       setLoading(false);
     }
@@ -146,6 +151,10 @@ export const NetworkIntelligencePage: React.FC = () => {
         <TableSkeleton rows={5} cols={4} />
       </div>
     );
+  }
+
+  if (error && !data) {
+    return <ServiceStatusState message={error} onRetry={loadData} />;
   }
 
   if (!data) return null;

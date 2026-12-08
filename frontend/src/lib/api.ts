@@ -34,13 +34,43 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   }
 
   const headers = await getAuthHeaders();
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers: {
-      ...headers,
-      ...(options.headers as Record<string, string> | undefined),
-    },
-  });
+
+  const doFetch = async (): Promise<Response> => {
+    try {
+      return await fetch(`${API_BASE}${path}`, {
+        ...options,
+        headers: {
+          ...headers,
+          ...(options.headers as Record<string, string> | undefined),
+        },
+      });
+    } catch (err) {
+      // Retry once after 1200ms on transient network / cold-start failure for GETs
+      if (method === "GET") {
+        await new Promise((r) => setTimeout(r, 1200));
+        try {
+          return await fetch(`${API_BASE}${path}`, {
+            ...options,
+            headers: {
+              ...headers,
+              ...(options.headers as Record<string, string> | undefined),
+            },
+          });
+        } catch {
+          throw new Error(
+            "Unable to connect to the ZeroOut intelligence server. If the server just started or is waking up, wait a few seconds and retry."
+          );
+        }
+      }
+      throw new Error(
+        err instanceof Error && err.message !== "Failed to fetch"
+          ? err.message
+          : "Unable to reach the ZeroOut intelligence server. Please check your connection and try again."
+      );
+    }
+  };
+
+  const res = await doFetch();
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

@@ -5,6 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { RiskBadge } from "../components/RiskBadge";
 import { KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 interface ColdBatch {
   batch_id: string;
@@ -57,6 +58,7 @@ export const ColdChainPage: React.FC = () => {
   const { showToast } = useToast();
   const [statusData, setStatusData] = useState<ColdChainStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [facilityId, setFacilityId] = useState("");
   const [sensorId, setSensorId] = useState("FRIDGE-VAX-01");
   const [tempC, setTempC] = useState<number>(11.4);
@@ -67,6 +69,7 @@ export const ColdChainPage: React.FC = () => {
 
   const loadStatus = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await apiRequest<ColdChainStatus>("/cold-chain/status");
       setStatusData(res);
@@ -77,6 +80,8 @@ export const ColdChainPage: React.FC = () => {
             : res.facilities[res.facilities.length - 1].id;
         setFacilityId(defaultFac);
       }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load cold-chain status.");
     } finally {
       setLoading(false);
     }
@@ -137,12 +142,20 @@ export const ColdChainPage: React.FC = () => {
   };
 
   if (loading && !statusData) {
-    return (
+    if (error && !statusData) {
+    return <ServiceStatusState message={error} onRetry={loadStatus} />;
+  }
+
+  return (
       <div className="space-y-5">
         <KpiGridSkeleton count={3} />
         <TableSkeleton rows={6} cols={6} />
       </div>
     );
+  }
+
+  if (error && !statusData) {
+    return <ServiceStatusState message={error} onRetry={loadStatus} />;
   }
 
   return (

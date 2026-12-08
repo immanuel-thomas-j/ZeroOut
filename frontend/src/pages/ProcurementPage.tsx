@@ -6,21 +6,33 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import type { ProcurementRecommendation } from "../types/domain";
 import { TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 export const ProcurementPage: React.FC = () => {
   const { profile } = useAuth();
   const { showToast } = useToast();
   const [plan, setPlan] = useState<ProcurementRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [busyPoKey, setBusyPoKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
-  useEffect(() => {
+  const loadPlan = () => {
     setLoading(true);
+    setError(null);
     apiRequest<ProcurementRecommendation[]>("/procurement/plan")
       .then(setPlan)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load procurement plan."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadPlan();
   }, []);
+
+  if (error && plan.length === 0) {
+    return <ServiceStatusState message={error} onRetry={loadPlan} />;
+  }
 
   const totalCost = plan.reduce((s, r) => s + r.estimated_cost_usd, 0);
   const avoidedUnits = plan.reduce((s, r) => s + r.avoided_purchase_qty, 0);

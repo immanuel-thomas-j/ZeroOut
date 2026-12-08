@@ -6,6 +6,7 @@ import { useToast } from "../contexts/ToastContext";
 import type { ExpiryAnalysisItem } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { TableSkeleton } from "../components/Skeleton";
+import { ServiceStatusState } from "../components/ServiceStatusState";
 
 export const ExpiryPage: React.FC = () => {
   const { showToast } = useToast();
@@ -13,13 +14,25 @@ export const ExpiryPage: React.FC = () => {
   const [windowDays, setWindowDays] = useState(90);
   const [onlyWastage, setOnlyWastage] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadExpiry = () => {
     setLoading(true);
+    setError(null);
     apiRequest<ExpiryAnalysisItem[]>(`/expiry-intelligence?near_expiry_days=${windowDays}`)
       .then(setItems)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load expiry data."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadExpiry();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [windowDays]);
+
+  if (error && items.length === 0) {
+    return <ServiceStatusState message={error} onRetry={loadExpiry} />;
+  }
 
   const filtered = onlyWastage ? items.filter((i) => i.potential_wastage_units > 0) : items;
   const totalWastageValue = items.reduce((s, i) => s + i.potential_wastage_value_usd, 0);
