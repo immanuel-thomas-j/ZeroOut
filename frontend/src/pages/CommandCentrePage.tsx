@@ -238,21 +238,23 @@ export const CommandCentrePage: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#DFEAE7] text-[#526B79]">
-                  <th className="py-2 font-medium">Medicine</th>
-                  <th className="py-2 font-medium">Facility</th>
-                  <th className="py-2 font-medium text-right">Days Left</th>
-                  <th className="py-2 font-medium text-right">Risk</th>
+                  <th className="py-2.5 pr-4 font-medium">Medicine</th>
+                  <th className="py-2.5 pr-4 font-medium">Facility</th>
+                  <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Days Left</th>
+                  <th className="py-2.5 pl-3 font-medium text-right">Risk</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DFEAE7]">
                 {data.top_risks.slice(0, 6).map((r) => (
                   <tr key={`${r.facility_id}-${r.medicine_id}`}>
-                    <td className="py-2.5 font-medium text-[#123047]">{r.medicine_name}</td>
-                    <td className="py-2.5 text-[#526B79]">{r.facility_name}</td>
-                    <td className="py-2.5 text-right font-semibold">
+                    <td className="py-3 pr-4 font-medium text-[#123047]">{r.medicine_name}</td>
+                    <td className="py-3 pr-4 text-[#526B79]">
+                      {r.facility_name.replace(" (Simulated)", "")}
+                    </td>
+                    <td className="py-3 px-3 text-right font-semibold whitespace-nowrap text-[#123047]">
                       {r.days_of_stock !== null ? `${r.days_of_stock}d` : "—"}
                     </td>
-                    <td className="py-2.5 text-right">
+                    <td className="py-3 pl-3 text-right whitespace-nowrap">
                       <RiskBadge level={r.risk_level} />
                     </td>
                   </tr>
