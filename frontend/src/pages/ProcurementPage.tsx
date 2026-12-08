@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { Loader2, ShoppingCart } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
 import type { ProcurementRecommendation } from "../types/domain";
 import { TableSkeleton } from "../components/Skeleton";
 
 export const ProcurementPage: React.FC = () => {
   const { profile } = useAuth();
+  const { showToast } = useToast();
   const [plan, setPlan] = useState<ProcurementRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyPoKey, setBusyPoKey] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   useEffect(() => {
@@ -23,7 +26,9 @@ export const ProcurementPage: React.FC = () => {
 
   const createPO = async (r: ProcurementRecommendation) => {
     if (!r.supplier_id || r.recommended_order_qty <= 0) return;
+    const key = `${r.facility_id}-${r.medicine_id}`;
     setFeedback(null);
+    setBusyPoKey(key);
     try {
       const res = await apiRequest<{ po_number: string }>("/purchase-orders", {
         method: "POST",
@@ -36,15 +41,15 @@ export const ProcurementPage: React.FC = () => {
           notes: "Generated from MEDIPULSE AI Intelligent Procurement Plan",
         }),
       });
-      setFeedback({
-        type: "ok",
-        msg: `Created Purchase Order ${res.po_number} for ${r.recommended_order_qty} units of ${r.medicine_name}.`,
-      });
+      const msg = `Created Purchase Order ${res.po_number} for ${r.recommended_order_qty} units of ${r.medicine_name}.`;
+      setFeedback({ type: "ok", msg });
+      showToast("success", msg);
     } catch (err) {
-      setFeedback({
-        type: "err",
-        msg: err instanceof Error ? err.message : "Failed to create Purchase Order.",
-      });
+      const msg = err instanceof Error ? err.message : "Failed to create Purchase Order.";
+      setFeedback({ type: "err", msg });
+      showToast("error", msg);
+    } finally {
+      setBusyPoKey(null);
     }
   };
 
@@ -130,10 +135,15 @@ export const ProcurementPage: React.FC = () => {
                         ) : (
                           <button
                             type="button"
+                            disabled={busyPoKey === `${r.facility_id}-${r.medicine_id}`}
                             onClick={() => createPO(r)}
-                            className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors disabled:opacity-60"
                           >
-                            <ShoppingCart className="w-3 h-3" /> Raise PO
+                            {busyPoKey === `${r.facility_id}-${r.medicine_id}` ? (
+                              <><Loader2 className="w-3 h-3 animate-spin" /> Raising PO...</>
+                            ) : (
+                              <><ShoppingCart className="w-3 h-3" /> Raise PO</>
+                            )}
                           </button>
                         )
                       ) : (

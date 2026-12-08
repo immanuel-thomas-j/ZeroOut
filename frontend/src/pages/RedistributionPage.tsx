@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Send, Truck, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, Send, Truck, XCircle } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { supabase } from "../lib/supabase";
+import { useToast } from "../contexts/ToastContext";
 import type { RedistributionProposal } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { Skeleton, TableSkeleton } from "../components/Skeleton";
@@ -20,9 +21,11 @@ interface PersistedTransfer {
 }
 
 export const RedistributionPage: React.FC = () => {
+  const { showToast } = useToast();
   const [proposals, setProposals] = useState<RedistributionProposal[]>([]);
   const [transfers, setTransfers] = useState<PersistedTransfer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   const loadAll = async () => {
@@ -55,6 +58,7 @@ export const RedistributionPage: React.FC = () => {
 
   const createProposal = async (p: RedistributionProposal) => {
     setFeedback(null);
+    setBusyId(p.proposal_key);
     try {
       const res = await apiRequest<{ transfer_number: string }>("/transfers", {
         method: "POST",
@@ -70,27 +74,37 @@ export const RedistributionPage: React.FC = () => {
           justification: p.justification,
         }),
       });
-      setFeedback({
-        type: "ok",
-        msg: `Transfer proposal ${res.transfer_number} created (PROPOSED). Approve and execute to move stock.`,
-      });
+      const msg = `Transfer proposal ${res.transfer_number} created (PROPOSED).`;
+      setFeedback({ type: "ok", msg });
+      showToast("success", msg);
       await loadAll();
     } catch (err) {
-      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Failed to create proposal." });
+      const msg = err instanceof Error ? err.message : "Failed to create proposal.";
+      setFeedback({ type: "err", msg });
+      showToast("error", msg);
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleAction = async (id: string, action: "APPROVE" | "DISPATCH" | "COMPLETE" | "REJECT" | "CANCEL") => {
     setFeedback(null);
+    setBusyId(`${id}:${action}`);
     try {
       await apiRequest(`/transfers/${id}/action`, {
         method: "POST",
         body: JSON.stringify({ action }),
       });
-      setFeedback({ type: "ok", msg: `Transfer action ${action} executed successfully.` });
+      const msg = `Transfer ${action.toLowerCase()}d successfully.`;
+      setFeedback({ type: "ok", msg });
+      showToast("success", msg);
       await loadAll();
     } catch (err) {
-      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Action failed." });
+      const msg = err instanceof Error ? err.message : "Action failed.";
+      setFeedback({ type: "err", msg });
+      showToast("error", msg);
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -164,11 +178,19 @@ export const RedistributionPage: React.FC = () => {
 
                 <button
                   type="button"
+                  disabled={busyId === p.proposal_key}
                   onClick={() => createProposal(p)}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] transition-colors"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] transition-colors disabled:opacity-60"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  Create Proposal
+                  {busyId === p.proposal_key ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Creating...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" /> Create Proposal
+                    </>
+                  )}
                 </button>
               </div>
             ))}
@@ -211,36 +233,56 @@ export const RedistributionPage: React.FC = () => {
                       <>
                         <button
                           type="button"
+                          disabled={busyId === `${t.id}:APPROVE`}
                           onClick={() => handleAction(t.id, "APPROVE")}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors disabled:opacity-60"
                         >
-                          <CheckCircle2 className="w-3 h-3" /> Approve
+                          {busyId === `${t.id}:APPROVE` ? (
+                            <><Loader2 className="w-3 h-3 animate-spin" /> Approving...</>
+                          ) : (
+                            <><CheckCircle2 className="w-3 h-3" /> Approve</>
+                          )}
                         </button>
                         <button
                           type="button"
+                          disabled={busyId === `${t.id}:REJECT`}
                           onClick={() => handleAction(t.id, "REJECT")}
-                          className="inline-flex items-center gap-1 px-3 py-1 border border-[#F0CACA] text-[#B93838] rounded-[10px] text-[11px] font-semibold hover:bg-[#FBEAEA] transition-colors"
+                          className="inline-flex items-center gap-1 px-3 py-1 border border-[#F0CACA] text-[#B93838] rounded-[10px] text-[11px] font-semibold hover:bg-[#FBEAEA] transition-colors disabled:opacity-60"
                         >
-                          <XCircle className="w-3 h-3" /> Reject
+                          {busyId === `${t.id}:REJECT` ? (
+                            <><Loader2 className="w-3 h-3 animate-spin" /> Rejecting...</>
+                          ) : (
+                            <><XCircle className="w-3 h-3" /> Reject</>
+                          )}
                         </button>
                       </>
                     )}
                     {t.status === "APPROVED" && (
                       <button
                         type="button"
+                        disabled={busyId === `${t.id}:DISPATCH`}
                         onClick={() => handleAction(t.id, "DISPATCH")}
-                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors disabled:opacity-60"
                       >
-                        <Truck className="w-3 h-3" /> Dispatch
+                        {busyId === `${t.id}:DISPATCH` ? (
+                          <><Loader2 className="w-3 h-3 animate-spin" /> Dispatching...</>
+                        ) : (
+                          <><Truck className="w-3 h-3" /> Dispatch</>
+                        )}
                       </button>
                     )}
                     {(t.status === "APPROVED" || t.status === "IN_TRANSIT") && (
                       <button
                         type="button"
+                        disabled={busyId === `${t.id}:COMPLETE`}
                         onClick={() => handleAction(t.id, "COMPLETE")}
-                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors"
+                        className="inline-flex items-center gap-1 px-3 py-1 bg-[#087E78] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#066863] transition-colors disabled:opacity-60"
                       >
-                        <CheckCircle2 className="w-3 h-3" /> Complete Transfer
+                        {busyId === `${t.id}:COMPLETE` ? (
+                          <><Loader2 className="w-3 h-3 animate-spin" /> Completing...</>
+                        ) : (
+                          <><CheckCircle2 className="w-3 h-3" /> Complete Transfer</>
+                        )}
                       </button>
                     )}
                   </td>

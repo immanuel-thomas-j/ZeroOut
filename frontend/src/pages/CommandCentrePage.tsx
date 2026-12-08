@@ -18,27 +18,39 @@ import {
   RefreshCw,
   ShoppingCart,
 } from "lucide-react";
-import { apiRequest } from "../lib/api";
+import { apiRequest, clearApiCache } from "../lib/api";
 import { supabase } from "../lib/supabase";
+import { useToast } from "../contexts/ToastContext";
 import type { CommandCentreData } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { ChartPanelSkeleton, KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
 
 export const CommandCentrePage: React.FC = () => {
+  const { showToast } = useToast();
   const [data, setData] = useState<CommandCentreData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (manual = false) => {
+    if (manual) {
+      clearApiCache();
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError(null);
     try {
       const res = await apiRequest<CommandCentreData>("/command-centre");
       setData(res);
+      if (manual) showToast("success", "Command Centre metrics refreshed.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load Command Centre.");
+      const msg = err instanceof Error ? err.message : "Failed to load Command Centre.";
+      setError(msg);
+      if (manual) showToast("error", msg);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -47,8 +59,8 @@ export const CommandCentrePage: React.FC = () => {
     if (!supabase) return;
     const ch = supabase
       .channel("command-centre-rt")
-      .on("postgres_changes", { event: "*", schema: "public", table: "inventory" }, loadData)
-      .on("postgres_changes", { event: "*", schema: "public", table: "alerts" }, loadData)
+      .on("postgres_changes", { event: "*", schema: "public", table: "inventory" }, () => loadData(false))
+      .on("postgres_changes", { event: "*", schema: "public", table: "alerts" }, () => loadData(false))
       .subscribe();
     return () => {
       supabase?.removeChannel(ch);
@@ -81,7 +93,7 @@ export const CommandCentrePage: React.FC = () => {
         <span>{error}</span>
         <button
           type="button"
-          onClick={loadData}
+          onClick={() => loadData(true)}
           className="px-4 py-1.5 bg-white border border-[#F0CACA] rounded-[10px] text-xs font-semibold hover:bg-[#FBEAEA] transition-colors"
         >
           Retry
@@ -101,11 +113,12 @@ export const CommandCentrePage: React.FC = () => {
         </p>
         <button
           type="button"
-          onClick={loadData}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-[#DFEAE7] rounded-[10px] text-xs font-semibold text-[#123047] hover:bg-[#F5F8F7] transition-colors"
+          disabled={refreshing}
+          onClick={() => loadData(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-white border border-[#DFEAE7] rounded-[10px] text-xs font-semibold text-[#123047] hover:bg-[#F5F8F7] transition-colors disabled:opacity-60"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Refresh Metrics
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {refreshing ? "Refreshing..." : "Refresh Metrics"}
         </button>
       </div>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { ToastProvider } from "./contexts/ToastContext";
 import { Layout } from "./components/Layout";
 import { Skeleton } from "./components/Skeleton";
 import { LoginPage } from "./pages/LoginPage";
@@ -92,9 +93,11 @@ const ProtectedRoutes: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AuthProvider>
-        <ProtectedRoutes />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <ProtectedRoutes />
+        </AuthProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 };

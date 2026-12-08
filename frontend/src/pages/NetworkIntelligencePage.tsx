@@ -5,10 +5,12 @@ import {
   CheckCircle2,
   GitBranch,
   Info,
+  Loader2,
   Send,
   ShieldAlert,
 } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { useToast } from "../contexts/ToastContext";
 import { RiskBadge } from "../components/RiskBadge";
 import { KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
 
@@ -82,8 +84,11 @@ interface NetworkIntelligenceData {
 }
 
 export const NetworkIntelligencePage: React.FC = () => {
+  const { showToast } = useToast();
   const [data, setData] = useState<NetworkIntelligenceData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [queuedKeys, setQueuedKeys] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   const loadData = async () => {
@@ -101,7 +106,9 @@ export const NetworkIntelligencePage: React.FC = () => {
   }, []);
 
   const handleProposeTransfer = async (iv: Intervention) => {
+    const key = `${iv.rank}-${iv.batch_id}`;
     setFeedback(null);
+    setBusyKey(key);
     try {
       const res = await apiRequest<{ transfer_number: string }>("/transfers", {
         method: "POST",
@@ -117,12 +124,16 @@ export const NetworkIntelligencePage: React.FC = () => {
           justification: `${iv.explainability.why_action_necessary} ${iv.explainability.why_facility_selected}`,
         }),
       });
-      setFeedback({
-        type: "ok",
-        msg: `Intervention #${iv.rank} queued as Transfer ${res.transfer_number} (PROPOSED).`,
-      });
+      const msg = `Intervention #${iv.rank} queued as Transfer ${res.transfer_number} (PROPOSED).`;
+      setQueuedKeys((prev) => ({ ...prev, [key]: true }));
+      setFeedback({ type: "ok", msg });
+      showToast("success", msg);
     } catch (err) {
-      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Failed to queue transfer." });
+      const msg = err instanceof Error ? err.message : "Failed to queue transfer.";
+      setFeedback({ type: "err", msg });
+      showToast("error", msg);
+    } finally {
+      setBusyKey(null);
     }
   };
 
@@ -238,11 +249,26 @@ export const NetworkIntelligencePage: React.FC = () => {
 
               <button
                 type="button"
+                disabled={busyKey === `${iv.rank}-${iv.batch_id}` || queuedKeys[`${iv.rank}-${iv.batch_id}`]}
                 onClick={() => handleProposeTransfer(iv)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863]"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] disabled:opacity-60"
               >
-                <Send className="w-3.5 h-3.5" />
-                Queue Transfer
+                {busyKey === `${iv.rank}-${iv.batch_id}` ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Queuing...
+                  </>
+                ) : queuedKeys[`${iv.rank}-${iv.batch_id}`] ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Queued
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    Queue Transfer
+                  </>
+                )}
               </button>
             </div>
 

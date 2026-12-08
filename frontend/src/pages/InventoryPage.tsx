@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, History } from "lucide-react";
+import { History, Loader2, Search, SlidersHorizontal } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../contexts/AuthContext";
+import { useToast } from "../contexts/ToastContext";
 import type { Facility } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { TableSkeleton } from "../components/Skeleton";
@@ -36,6 +37,7 @@ interface MovementRow {
 
 export const InventoryPage: React.FC = () => {
   const { profile } = useAuth();
+  const { showToast } = useToast();
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [batches, setBatches] = useState<BatchRow[]>([]);
   const [movements, setMovements] = useState<MovementRow[]>([]);
@@ -46,6 +48,7 @@ export const InventoryPage: React.FC = () => {
   const [delta, setDelta] = useState<number>(0);
   const [movementType, setMovementType] = useState("ADJUSTMENT_IN");
   const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
   const [showMovements, setShowMovements] = useState(false);
 
@@ -92,6 +95,7 @@ export const InventoryPage: React.FC = () => {
     e.preventDefault();
     if (!adjustBatch) return;
     setFeedback(null);
+    setSubmitting(true);
     try {
       await apiRequest("/inventory/adjust", {
         method: "POST",
@@ -102,13 +106,19 @@ export const InventoryPage: React.FC = () => {
           reason,
         }),
       });
-      setFeedback({ type: "ok", msg: `Updated batch ${adjustBatch.batch_number} atomically.` });
+      const msg = `Updated batch ${adjustBatch.batch_number} atomically.`;
+      setFeedback({ type: "ok", msg });
+      showToast("success", msg);
       setAdjustBatch(null);
       setDelta(0);
       setReason("");
       await loadInventory();
     } catch (err) {
-      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Adjustment failed." });
+      const msg = err instanceof Error ? err.message : "Adjustment failed.";
+      setFeedback({ type: "err", msg });
+      showToast("error", msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -324,9 +334,14 @@ export const InventoryPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-1.5 text-xs font-semibold bg-[#087E78] text-white rounded-[10px] hover:bg-[#066863] transition-colors"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-1.5 px-5 py-1.5 text-xs font-semibold bg-[#087E78] text-white rounded-[10px] hover:bg-[#066863] transition-colors disabled:opacity-60"
                 >
-                  Apply Atomic Adjustment
+                  {submitting ? (
+                    <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Applying...</>
+                  ) : (
+                    "Apply Atomic Adjustment"
+                  )}
                 </button>
               </div>
             </form>
