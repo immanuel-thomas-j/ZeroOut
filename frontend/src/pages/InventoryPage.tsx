@@ -307,9 +307,17 @@ export const InventoryPage: React.FC = () => {
 
       {/* Adjustment Modal */}
       {adjustBatch && (
-        <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="adjust-modal-title"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setAdjustBatch(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4"
+        >
           <div className="bg-white border border-[#DFEAE7] rounded-xl max-w-md w-full p-6">
-            <h3 className="text-base font-semibold text-[#123047]">
+            <h3 id="adjust-modal-title" className="text-base font-semibold text-[#123047]">
               Adjust Batch {adjustBatch.batch_number}
             </h3>
             <p className="text-xs text-[#526B79] mt-1">

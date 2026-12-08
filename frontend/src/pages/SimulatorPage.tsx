@@ -128,6 +128,7 @@ export const SimulatorPage: React.FC = () => {
             </div>
             <input
               type="range"
+              aria-label="Demand Surge Multiplier"
               min={0.5}
               max={3.0}
               step={0.1}
@@ -144,6 +145,7 @@ export const SimulatorPage: React.FC = () => {
             </div>
             <input
               type="range"
+              aria-label="Available Stock Shock Percentage"
               min={-60}
               max={100}
               step={5}
@@ -160,6 +162,7 @@ export const SimulatorPage: React.FC = () => {
             </div>
             <input
               type="range"
+              aria-label="Supplier Lead Time Delta Days"
               min={-5}
               max={21}
               step={1}
@@ -176,6 +179,7 @@ export const SimulatorPage: React.FC = () => {
             </div>
             <input
               type="range"
+              aria-label="Transport Delay Hours"
               min={0}
               max={72}
               step={4}

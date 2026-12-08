@@ -173,12 +173,23 @@ export const Layout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-[#F5F8F7] text-[#123047] overflow-x-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#123047] focus:text-white focus:rounded-lg focus:text-xs focus:font-semibold"
+      >
+        Skip to main content
+      </a>
       <aside className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 w-64 z-40">
         {SidebarContent}
       </aside>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="fixed inset-0 z-50 lg:hidden flex"
+        >
           <div className="w-64 h-full">{SidebarContent}</div>
           <div
             className="flex-1 bg-[#123047]/25"
@@ -203,6 +214,7 @@ export const Layout: React.FC = () => {
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
+              aria-expanded={mobileOpen}
               className="lg:hidden p-1.5 rounded-[10px] border border-[#DFEAE7] text-[#123047]"
             >
               <Menu className="w-5 h-5" />
@@ -235,7 +247,7 @@ export const Layout: React.FC = () => {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main id="main-content" tabIndex={-1} className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto focus:outline-none">
           <div key={location.pathname} className="animate-page-enter">
             <Outlet />
           </div>
