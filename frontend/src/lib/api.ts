@@ -1,6 +1,12 @@
 import { supabase } from "./supabase";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1";
+const GET_CACHE_TTL_MS = 15_000;
+const getCache = new Map<string, { ts: number; data: unknown }>();
+
+export function clearApiCache(): void {
+  getCache.clear();
+}
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = {
@@ -16,6 +22,17 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method ?? "GET").toUpperCase();
+
+  if (method === "GET") {
+    const cached = getCache.get(path);
+    if (cached && Date.now() - cached.ts < GET_CACHE_TTL_MS) {
+      return cached.data as T;
+    }
+  } else {
+    getCache.clear();
+  }
+
   const headers = await getAuthHeaders();
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -36,5 +53,9 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     throw new Error(detail);
   }
 
-  return res.json() as Promise<T>;
+  const data = (await res.json()) as T;
+  if (method === "GET") {
+    getCache.set(path, { ts: Date.now(), data });
+  }
+  return data;
 }

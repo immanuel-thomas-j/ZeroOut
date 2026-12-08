@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { clearApiCache } from "../lib/api";
 import type { UserProfile } from "../types/domain";
 
 interface AuthContextValue {
@@ -78,6 +79,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
+    clearApiCache();
     if (!supabase) return;
     await supabase.auth.signOut();
     setProfile(null);

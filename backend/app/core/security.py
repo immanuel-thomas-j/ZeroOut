@@ -1,6 +1,9 @@
 """Authentication and multi-facility authorization guards."""
 
-from typing import Optional
+import hashlib
+from threading import Lock
+import time
+from typing import Dict, Optional, Tuple
 from uuid import UUID
 
 import jwt
@@ -11,6 +14,9 @@ from pydantic import BaseModel
 from app.core.config import Settings, get_settings, get_supabase_admin
 
 bearer_scheme = HTTPBearer(auto_error=False)
+_auth_cache_lock = Lock()
+_auth_cache: Dict[str, Tuple[float, "CurrentUser"]] = {}
+_AUTH_CACHE_TTL_SECONDS = 60.0
 
 
 class CurrentUser(BaseModel):
@@ -41,6 +47,13 @@ async def get_current_user(
         )
 
     token = credentials.credentials
+    token_key = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    now = time.monotonic()
+    with _auth_cache_lock:
+        cached = _auth_cache.get(token_key)
+        if cached is not None and (now - cached[0]) < _AUTH_CACHE_TTL_SECONDS:
+            return cached[1]
+
     payload: dict
 
     try:
@@ -89,13 +102,18 @@ async def get_current_user(
     if not profile.get("is_active", True):
         raise HTTPException(status_code=403, detail="User account is deactivated.")
 
-    return CurrentUser(
+    user_obj = CurrentUser(
         user_id=str(profile["id"]),
         email=profile.get("email", payload.get("email", "")),
         role=profile["role"],
         facility_id=str(profile["facility_id"]) if profile.get("facility_id") else None,
         full_name=profile.get("full_name", ""),
     )
+    with _auth_cache_lock:
+        if len(_auth_cache) > 512:
+            _auth_cache.clear()
+        _auth_cache[token_key] = (time.monotonic(), user_obj)
+    return user_obj
 
 
 def require_roles(*allowed_roles: str):

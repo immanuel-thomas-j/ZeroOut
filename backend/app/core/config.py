@@ -41,8 +41,9 @@ def get_settings() -> Settings:
     return Settings()
 
 
+@lru_cache(maxsize=1)
 def get_supabase_admin() -> Optional[Client]:
-    """Return a Supabase service-role client when credentials are configured."""
+    """Return a cached Supabase service-role client (reuses HTTP/TLS pool)."""
     settings = get_settings()
     if not settings.is_supabase_configured:
         return None
