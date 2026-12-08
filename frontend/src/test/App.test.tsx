@@ -23,7 +23,7 @@ describe("ZeroOut Frontend", () => {
     expect(screen.getAllByText("Regional Healthcare Coordinator").length).toBeGreaterThanOrEqual(1);
   });
 
-  it("renders scoped Stress-Test banner in SimulatorPage when launched with URL params", () => {
+  it("renders scoped Stress-Test banner in SimulatorPage when launched with URL params", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
@@ -62,6 +62,7 @@ describe("ZeroOut Frontend", () => {
 
     expect(screen.getByText("Scoped Stress-Test Active:")).toBeInTheDocument();
     expect(screen.getByText("Amoxicillin 500mg")).toBeInTheDocument();
+    expect(await screen.findByText("Critical Stockouts")).toBeInTheDocument();
     vi.unstubAllGlobals();
   });
 

@@ -41,12 +41,14 @@ export const SimulatorPage: React.FC = () => {
   const [transitDelay, setTransitDelay] = useState(12);
   const [result, setResult] = useState<SimResult | null>(null);
   const [running, setRunning] = useState(false);
+  const [simError, setSimError] = useState<string | null>(null);
 
   const executeSim = async (
     facId: string | null,
     medId: string | null
   ) => {
     setRunning(true);
+    setSimError(null);
     try {
       const res = await apiRequest<SimResult>("/simulator/run", {
         method: "POST",
@@ -60,6 +62,8 @@ export const SimulatorPage: React.FC = () => {
         }),
       });
       setResult(res);
+    } catch (err) {
+      setSimError(err instanceof Error ? err.message : "Simulation failed.");
     } finally {
       setRunning(false);
     }
@@ -182,6 +186,12 @@ export const SimulatorPage: React.FC = () => {
           </div>
         </div>
       </form>
+
+      {simError && (
+        <div className="p-3.5 rounded-xl bg-[#FBECEC] border border-[#F2CACA] text-xs text-[#B93838]">
+          {simError}
+        </div>
+      )}
 
       {running ? (
         <div className="space-y-5">
