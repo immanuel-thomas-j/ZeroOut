@@ -150,3 +150,9 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.inventory;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.medicine_batches;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.alerts;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.stock_transfers;
+
+-- Ensure API roles have schema and table privileges (RLS enforces row-level access)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated, service_role;
