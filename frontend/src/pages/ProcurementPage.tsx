@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { ShoppingCart } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { useAuth } from "../contexts/AuthContext";
 import type { ProcurementRecommendation } from "../types/domain";
 import { TableSkeleton } from "../components/Skeleton";
 
 export const ProcurementPage: React.FC = () => {
+  const { profile } = useAuth();
   const [plan, setPlan] = useState<ProcurementRecommendation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -22,18 +24,28 @@ export const ProcurementPage: React.FC = () => {
   const createPO = async (r: ProcurementRecommendation) => {
     if (!r.supplier_id || r.recommended_order_qty <= 0) return;
     setFeedback(null);
-    const res = await apiRequest<{ po_number: string }>("/purchase-orders", {
-      method: "POST",
-      body: JSON.stringify({
-        facility_id: r.facility_id,
-        supplier_id: r.supplier_id,
-        medicine_id: r.medicine_id,
-        quantity_ordered: r.recommended_order_qty,
-        unit_cost_usd: r.unit_cost_usd,
-        notes: "Generated from MEDIPULSE AI Intelligent Procurement Plan",
-      }),
-    });
-    setFeedback(`Created Purchase Order ${res.po_number} for ${r.recommended_order_qty} units of ${r.medicine_name}.`);
+    try {
+      const res = await apiRequest<{ po_number: string }>("/purchase-orders", {
+        method: "POST",
+        body: JSON.stringify({
+          facility_id: r.facility_id,
+          supplier_id: r.supplier_id,
+          medicine_id: r.medicine_id,
+          quantity_ordered: r.recommended_order_qty,
+          unit_cost_usd: r.unit_cost_usd,
+          notes: "Generated from MEDIPULSE AI Intelligent Procurement Plan",
+        }),
+      });
+      setFeedback({
+        type: "ok",
+        msg: `Created Purchase Order ${res.po_number} for ${r.recommended_order_qty} units of ${r.medicine_name}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "err",
+        msg: err instanceof Error ? err.message : "Failed to create Purchase Order.",
+      });
+    }
   };
 
   return (
@@ -56,8 +68,14 @@ export const ProcurementPage: React.FC = () => {
       </div>
 
       {feedback && (
-        <div className="p-3 rounded-md bg-[#E7F4F1] border border-[#C4E1DA] text-xs text-[#087E78]">
-          {feedback}
+        <div
+          className={`p-3 rounded-xl border text-xs ${
+            feedback.type === "ok"
+              ? "bg-[#E7F4F1] border-[#C5E4DD] text-[#087E78]"
+              : "bg-[#FBECEC] border-[#F2CACA] text-[#B93838]"
+          }`}
+        >
+          {feedback.msg}
         </div>
       )}
 
@@ -101,13 +119,23 @@ export const ProcurementPage: React.FC = () => {
                     <td className="px-4 py-3">{r.recommended_order_date}</td>
                     <td className="px-4 py-3 text-right">
                       {r.recommended_order_qty > 0 && r.supplier_id ? (
-                        <button
-                          type="button"
-                          onClick={() => createPO(r)}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
-                        >
-                          <ShoppingCart className="w-3 h-3" /> Raise PO
-                        </button>
+                        profile?.role === "facility_manager" &&
+                        profile.facility_id !== r.facility_id ? (
+                          <span
+                            title="Facility Managers can only raise POs for their assigned facility"
+                            className="text-[11px] text-[#526B79] font-medium"
+                          >
+                            Other facility
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => createPO(r)}
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-[#2B649A] text-white rounded-[10px] text-[11px] font-semibold hover:bg-[#2A558A] transition-colors"
+                          >
+                            <ShoppingCart className="w-3 h-3" /> Raise PO
+                          </button>
+                        )
                       ) : (
                         <span className="text-[11px] text-[#087E78] font-medium">Covered by transfer</span>
                       )}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal, History } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { apiRequest } from "../lib/api";
+import { useAuth } from "../contexts/AuthContext";
 import type { Facility } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { TableSkeleton } from "../components/Skeleton";
@@ -34,6 +35,7 @@ interface MovementRow {
 }
 
 export const InventoryPage: React.FC = () => {
+  const { profile } = useAuth();
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [batches, setBatches] = useState<BatchRow[]>([]);
   const [movements, setMovements] = useState<MovementRow[]>([]);
@@ -239,18 +241,23 @@ export const InventoryPage: React.FC = () => {
                       <RiskBadge level={b.status === "ACTIVE" ? "HEALTHY" : b.status} label={b.status} />
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAdjustBatch(b);
-                          setDelta(0);
-                          setReason("");
-                        }}
-                        className="inline-flex items-center gap-1 px-3 py-1 border border-[#DFEAE7] rounded-[10px] text-xs font-medium hover:bg-[#E7F4F1] hover:text-[#087E78] transition-colors"
-                      >
-                        <SlidersHorizontal className="w-3 h-3" />
-                        Adjust
-                      </button>
+                      {profile?.role === "facility_manager" &&
+                      profile.facility_id !== b.facility_id ? (
+                        <span className="text-[11px] text-[#526B79]">Read-only</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAdjustBatch(b);
+                            setDelta(0);
+                            setReason("");
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1 border border-[#DFEAE7] rounded-[10px] text-xs font-medium hover:bg-[#E7F4F1] hover:text-[#087E78] transition-colors"
+                        >
+                          <SlidersHorizontal className="w-3 h-3" />
+                          Adjust
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
