@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Loader2, ShoppingCart } from "lucide-react";
+import { Download, Loader2, ShoppingCart } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { exportToCsv } from "../lib/csv";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import type { ProcurementRecommendation } from "../types/domain";
@@ -70,6 +71,39 @@ export const ProcurementPage: React.FC = () => {
           <div className="text-xs text-[#526B79]">Units Avoided via Redistribution</div>
           <div className="text-2xl font-bold text-[#087E78] mt-1">{avoidedUnits.toLocaleString()}</div>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-[#526B79]">
+          Net supplier orders calculated after deducting open POs, incoming transfers, and feasible redistribution.
+        </p>
+        <button
+          type="button"
+          disabled={plan.length === 0}
+          onClick={() => {
+            exportToCsv(
+              "zeroout-procurement-plan.csv",
+              plan.map((r) => ({
+                SKU: r.sku_code,
+                Medicine: r.medicine_name,
+                Facility: r.facility_name,
+                Supplier: r.supplier_name,
+                LeadTimeDays: r.supplier_lead_time_days,
+                UsableStock: r.usable_stock,
+                OpenPO: r.open_po_quantity,
+                RedistributionOffset: r.feasible_redistribution_qty,
+                NetOrderQty: r.recommended_order_qty,
+                EstimatedCostUSD: r.estimated_cost_usd,
+                RecommendedOrderDate: r.recommended_order_date,
+              }))
+            );
+            showToast("success", `Exported ${plan.length} procurement items to CSV.`);
+          }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] disabled:opacity-50"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Export CSV
+        </button>
       </div>
 
       {feedback && (

@@ -1,22 +1,54 @@
-import React, { useEffect, useRef } from "react";
+import React, { Suspense, lazy, useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import { Layout } from "./components/Layout";
-import { Skeleton } from "./components/Skeleton";
+import { KpiGridSkeleton, Skeleton, TableSkeleton } from "./components/Skeleton";
 import { LoginPage } from "./pages/LoginPage";
-import { CommandCentrePage } from "./pages/CommandCentrePage";
-import { NetworkIntelligencePage } from "./pages/NetworkIntelligencePage";
-import { InventoryPage } from "./pages/InventoryPage";
-import { PredictionsPage } from "./pages/PredictionsPage";
-import { ExpiryPage } from "./pages/ExpiryPage";
-import { RedistributionPage } from "./pages/RedistributionPage";
-import { ProcurementPage } from "./pages/ProcurementPage";
-import { AssistantPage } from "./pages/AssistantPage";
-import { SimulatorPage } from "./pages/SimulatorPage";
-import { NetworkMapPage } from "./pages/NetworkMapPage";
-import { FacilitiesPage } from "./pages/FacilitiesPage";
-import { SettingsPage } from "./pages/SettingsPage";
+
+const CommandCentrePage = lazy(() =>
+  import("./pages/CommandCentrePage").then((m) => ({ default: m.CommandCentrePage }))
+);
+const NetworkIntelligencePage = lazy(() =>
+  import("./pages/NetworkIntelligencePage").then((m) => ({ default: m.NetworkIntelligencePage }))
+);
+const InventoryPage = lazy(() =>
+  import("./pages/InventoryPage").then((m) => ({ default: m.InventoryPage }))
+);
+const PredictionsPage = lazy(() =>
+  import("./pages/PredictionsPage").then((m) => ({ default: m.PredictionsPage }))
+);
+const ExpiryPage = lazy(() =>
+  import("./pages/ExpiryPage").then((m) => ({ default: m.ExpiryPage }))
+);
+const RedistributionPage = lazy(() =>
+  import("./pages/RedistributionPage").then((m) => ({ default: m.RedistributionPage }))
+);
+const ProcurementPage = lazy(() =>
+  import("./pages/ProcurementPage").then((m) => ({ default: m.ProcurementPage }))
+);
+const AssistantPage = lazy(() =>
+  import("./pages/AssistantPage").then((m) => ({ default: m.AssistantPage }))
+);
+const SimulatorPage = lazy(() =>
+  import("./pages/SimulatorPage").then((m) => ({ default: m.SimulatorPage }))
+);
+const NetworkMapPage = lazy(() =>
+  import("./pages/NetworkMapPage").then((m) => ({ default: m.NetworkMapPage }))
+);
+const FacilitiesPage = lazy(() =>
+  import("./pages/FacilitiesPage").then((m) => ({ default: m.FacilitiesPage }))
+);
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div className="space-y-5">
+    <KpiGridSkeleton count={4} />
+    <TableSkeleton rows={5} cols={5} />
+  </div>
+);
 
 const ProtectedRoutes: React.FC = () => {
   const { session, loading } = useAuth();
@@ -70,23 +102,25 @@ const ProtectedRoutes: React.FC = () => {
   }
 
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<CommandCentrePage />} />
-        <Route path="/network-intelligence" element={<NetworkIntelligencePage />} />
-        <Route path="/inventory" element={<InventoryPage />} />
-        <Route path="/predictions" element={<PredictionsPage />} />
-        <Route path="/expiry" element={<ExpiryPage />} />
-        <Route path="/redistribution" element={<RedistributionPage />} />
-        <Route path="/procurement" element={<ProcurementPage />} />
-        <Route path="/assistant" element={<AssistantPage />} />
-        <Route path="/simulator" element={<SimulatorPage />} />
-        <Route path="/map" element={<NetworkMapPage />} />
-        <Route path="/facilities" element={<FacilitiesPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<CommandCentrePage />} />
+          <Route path="/network-intelligence" element={<NetworkIntelligencePage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/predictions" element={<PredictionsPage />} />
+          <Route path="/expiry" element={<ExpiryPage />} />
+          <Route path="/redistribution" element={<RedistributionPage />} />
+          <Route path="/procurement" element={<ProcurementPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
+          <Route path="/simulator" element={<SimulatorPage />} />
+          <Route path="/map" element={<NetworkMapPage />} />
+          <Route path="/facilities" element={<FacilitiesPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 };
 

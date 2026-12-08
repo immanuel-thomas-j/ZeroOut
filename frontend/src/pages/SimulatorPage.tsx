@@ -1,5 +1,6 @@
-import React, { useState } from "react";
-import { Play } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Play, X } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { RiskBadge } from "../components/RiskBadge";
 import { KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
@@ -29,6 +30,11 @@ interface SimResult {
 }
 
 export const SimulatorPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const scopedFacility = searchParams.get("facility");
+  const scopedMedicine = searchParams.get("medicine");
+  const scopedName = searchParams.get("name");
+
   const [demandMult, setDemandMult] = useState(1.5);
   const [stockPct, setStockPct] = useState(-15);
   const [leadDelta, setLeadDelta] = useState(5);
@@ -36,13 +42,17 @@ export const SimulatorPage: React.FC = () => {
   const [result, setResult] = useState<SimResult | null>(null);
   const [running, setRunning] = useState(false);
 
-  const runSimulation = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const executeSim = async (
+    facId: string | null,
+    medId: string | null
+  ) => {
     setRunning(true);
     try {
       const res = await apiRequest<SimResult>("/simulator/run", {
         method: "POST",
         body: JSON.stringify({
+          facility_id: facId,
+          medicine_id: medId,
           demand_multiplier: demandMult,
           stock_adjustment_pct: stockPct,
           lead_time_delta_days: leadDelta,
@@ -55,10 +65,41 @@ export const SimulatorPage: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (scopedFacility || scopedMedicine) {
+      executeSim(scopedFacility, scopedMedicine);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopedFacility, scopedMedicine]);
+
+  const runSimulation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await executeSim(scopedFacility, scopedMedicine);
+  };
+
   return (
     <div className="space-y-6">
+      {(scopedFacility || scopedMedicine) && (
+        <div className="bg-[#E7F4F1] border border-[#C5E4DD] rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+          <div>
+            <span className="font-bold text-[#087E78]">Scoped Stress-Test Active:</span>{" "}
+            <span className="font-semibold text-[#123047]">
+              {scopedName || "Selected Facility & Medicine"}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSearchParams({})}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#C5E4DD] font-semibold text-[#123047] hover:bg-[#F5F8F7]"
+          >
+            <X className="w-3.5 h-3.5" />
+            Clear Scope (Network-Wide)
+          </button>
+        </div>
+      )}
+
       <form onSubmit={runSimulation} className="bg-white border border-[#DFEAE7] rounded-xl p-5 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-[#123047]">Scenario Stress-Test Parameters</h2>
             <p className="text-xs text-[#526B79]">

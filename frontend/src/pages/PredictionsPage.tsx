@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -9,11 +10,14 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { apiRequest } from "../lib/api";
+import { exportToCsv } from "../lib/csv";
+import { useToast } from "../contexts/ToastContext";
 import type { StockoutPrediction } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { ChartPanelSkeleton, TableSkeleton } from "../components/Skeleton";
 
 export const PredictionsPage: React.FC = () => {
+  const { showToast } = useToast();
   const [predictions, setPredictions] = useState<StockoutPrediction[]>([]);
   const [selected, setSelected] = useState<StockoutPrediction | null>(null);
   const [riskFilter, setRiskFilter] = useState<string>("ALL");
@@ -37,19 +41,47 @@ export const PredictionsPage: React.FC = () => {
         <div className="text-xs text-[#526B79]">
           Forecasting model: Blended Exponential Smoothing (α=0.30) + 14-day Moving Average with demand variability safety buffer.
         </div>
-        <select
-          value={riskFilter}
-          onChange={(e) => setRiskFilter(e.target.value)}
-          aria-label="Filter predictions by risk"
-          className="px-4 py-1.5 text-xs font-medium border border-[#DFEAE7] rounded-[10px] bg-white"
-        >
-          <option value="ALL">All Risk Tiers ({predictions.length})</option>
-          <option value="CRITICAL">CRITICAL</option>
-          <option value="HIGH">HIGH</option>
-          <option value="MEDIUM">MEDIUM</option>
-          <option value="LOW">LOW</option>
-          <option value="OVERSTOCK">OVERSTOCK</option>
-        </select>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            disabled={visible.length === 0}
+            onClick={() => {
+              exportToCsv(
+                "zeroout-stockout-predictions.csv",
+                visible.map((p) => ({
+                  SKU: p.sku_code,
+                  Medicine: p.medicine_name,
+                  Facility: p.facility_name,
+                  UsableStock: p.usable_stock,
+                  SafetyStock: p.safety_stock,
+                  ForecastDailyDemand: p.forecast_daily_demand,
+                  ReorderPoint: p.reorder_point,
+                  DaysOfStock: p.days_of_stock ?? "N/A",
+                  PredictedStockoutDate: p.predicted_stockout_date ?? "None",
+                  RiskLevel: p.risk_level,
+                }))
+              );
+              showToast("success", `Exported ${visible.length} stockout predictions to CSV.`);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+          <select
+            value={riskFilter}
+            onChange={(e) => setRiskFilter(e.target.value)}
+            aria-label="Filter predictions by risk"
+            className="px-4 py-1.5 text-xs font-medium border border-[#DFEAE7] rounded-[10px] bg-white"
+          >
+            <option value="ALL">All Risk Tiers ({predictions.length})</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+            <option value="OVERSTOCK">OVERSTOCK</option>
+          </select>
+        </div>
       </div>
 
       {loading ? (

@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { exportToCsv } from "../lib/csv";
+import { useToast } from "../contexts/ToastContext";
 import type { ExpiryAnalysisItem } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { TableSkeleton } from "../components/Skeleton";
 
 export const ExpiryPage: React.FC = () => {
+  const { showToast } = useToast();
   const [items, setItems] = useState<ExpiryAnalysisItem[]>([]);
   const [windowDays, setWindowDays] = useState(90);
   const [onlyWastage, setOnlyWastage] = useState(false);
@@ -42,7 +46,7 @@ export const ExpiryPage: React.FC = () => {
         <div className="text-xs text-[#526B79]">
           FEFO logic allocates expected local consumption to earliest-expiring batches first before flagging excess stock as potential wastage.
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#123047]">
             <input
               type="checkbox"
@@ -63,6 +67,35 @@ export const ExpiryPage: React.FC = () => {
             <option value={90}>90-Day Window</option>
             <option value={180}>180-Day Window</option>
           </select>
+          <button
+            type="button"
+            disabled={filtered.length === 0}
+            onClick={() => {
+              exportToCsv(
+                "zeroout-fefo-expiry-analysis.csv",
+                filtered.map((i) => ({
+                  FEFORank: i.fefo_rank,
+                  SKU: i.sku_code,
+                  Medicine: i.medicine_name,
+                  Batch: i.batch_number,
+                  Facility: i.facility_name,
+                  ExpiryDate: i.expiry_date,
+                  DaysUntilExpiry: i.days_until_expiry,
+                  UsableUnits: i.usable_quantity,
+                  ExpectedConsumptionBeforeExpiry: i.expected_consumption_before_expiry,
+                  PotentialWastageUnits: i.potential_wastage_units,
+                  PotentialWastageValueUSD: i.potential_wastage_value_usd,
+                  RedistributableUnits: i.redistributable_units,
+                  Status: i.expiry_status,
+                }))
+              );
+              showToast("success", `Exported ${filtered.length} batch expiry records to CSV.`);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
         </div>
       </div>
 

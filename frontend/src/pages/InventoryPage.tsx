@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { History, Loader2, Search, SlidersHorizontal } from "lucide-react";
+import { Download, History, Loader2, Search, SlidersHorizontal } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { apiRequest } from "../lib/api";
+import { exportToCsv } from "../lib/csv";
 import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import type { Facility } from "../types/domain";
@@ -151,14 +152,41 @@ export const InventoryPage: React.FC = () => {
           </select>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowMovements(!showMovements)}
-          className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] transition-colors"
-        >
-          <History className="w-3.5 h-3.5" />
-          {showMovements ? "Hide Movement Log" : "Stock Movement History"}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={filtered.length === 0}
+            onClick={() => {
+              exportToCsv(
+                "zeroout-batch-inventory.csv",
+                filtered.map((b) => ({
+                  SKU: b.medicines?.sku_code ?? "",
+                  Medicine: b.medicines?.name ?? "",
+                  Facility: b.facilities?.name ?? "",
+                  BatchNumber: b.batch_number,
+                  ManufacturedDate: b.manufactured_date,
+                  ExpiryDate: b.expiry_date,
+                  OnHand: b.quantity_on_hand,
+                  Reserved: b.reserved_quantity,
+                  Status: b.status,
+                }))
+              );
+              showToast("success", `Exported ${filtered.length} batch inventory rows to CSV.`);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] transition-colors disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowMovements(!showMovements)}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold border border-[#DFEAE7] rounded-[10px] bg-white hover:bg-[#F5F8F7] transition-colors"
+          >
+            <History className="w-3.5 h-3.5" />
+            {showMovements ? "Hide Movement Log" : "Stock Movement History"}
+          </button>
+        </div>
       </div>
 
       {feedback && (

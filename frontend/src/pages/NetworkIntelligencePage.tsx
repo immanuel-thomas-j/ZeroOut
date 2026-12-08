@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
@@ -8,6 +9,7 @@ import {
   Loader2,
   Send,
   ShieldAlert,
+  Sliders,
 } from "lucide-react";
 import { apiRequest } from "../lib/api";
 import { useToast } from "../contexts/ToastContext";
@@ -247,12 +249,20 @@ export const NetworkIntelligencePage: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                disabled={busyKey === `${iv.rank}-${iv.batch_id}` || queuedKeys[`${iv.rank}-${iv.batch_id}`]}
-                onClick={() => handleProposeTransfer(iv)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] disabled:opacity-60"
-              >
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to={`/simulator?facility=${iv.destination_facility_id}&medicine=${iv.medicine_id}&name=${encodeURIComponent(iv.medicine_name)}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[#DFEAE7] bg-white text-[#123047] text-xs font-semibold rounded-[10px] hover:bg-[#F5F8F7]"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                  Stress-Test
+                </Link>
+                <button
+                  type="button"
+                  disabled={busyKey === `${iv.rank}-${iv.batch_id}` || queuedKeys[`${iv.rank}-${iv.batch_id}`]}
+                  onClick={() => handleProposeTransfer(iv)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#087E78] text-white text-xs font-semibold rounded-[10px] hover:bg-[#066863] disabled:opacity-60"
+                >
                 {busyKey === `${iv.rank}-${iv.batch_id}` ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -270,6 +280,7 @@ export const NetworkIntelligencePage: React.FC = () => {
                   </>
                 )}
               </button>
+              </div>
             </div>
 
             {/* Counterfactual Scenario Comparison */}

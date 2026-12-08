@@ -17,6 +17,7 @@ import {
   Package,
   RefreshCw,
   ShoppingCart,
+  Sliders,
 } from "lucide-react";
 import { apiRequest, clearApiCache } from "../lib/api";
 import { supabase } from "../lib/supabase";
@@ -25,9 +26,18 @@ import type { CommandCentreData } from "../types/domain";
 import { RiskBadge } from "../components/RiskBadge";
 import { ChartPanelSkeleton, KpiGridSkeleton, TableSkeleton } from "../components/Skeleton";
 
+interface NetworkImpactSummary {
+  ranked_interventions_count: number;
+  total_units_redistributable: number;
+  total_wastage_avoided_usd: number;
+  total_po_cost_avoided_usd: number;
+  cascading_risks_detected: number;
+}
+
 export const CommandCentrePage: React.FC = () => {
   const { showToast } = useToast();
   const [data, setData] = useState<CommandCentreData | null>(null);
+  const [impact, setImpact] = useState<NetworkImpactSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,8 +51,12 @@ export const CommandCentrePage: React.FC = () => {
     }
     setError(null);
     try {
-      const res = await apiRequest<CommandCentreData>("/command-centre");
-      setData(res);
+      const [ccRes, niRes] = await Promise.all([
+        apiRequest<CommandCentreData>("/command-centre"),
+        apiRequest<{ summary: NetworkImpactSummary }>("/network-intelligence").catch(() => null),
+      ]);
+      setData(ccRes);
+      if (niRes?.summary) setImpact(niRes.summary);
       if (manual) showToast("success", "Command Centre metrics refreshed.");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to load Command Centre.";
@@ -177,6 +191,46 @@ export const CommandCentrePage: React.FC = () => {
         </div>
       </div>
 
+      {/* Expected Network Impact Strip */}
+      {impact && (
+        <div className="bg-[#E7F4F1]/75 border border-[#C5E4DD] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#123047]">
+              Expected Network Impact (If Recommended Interventions Executed)
+            </div>
+            <div className="text-xs text-[#526B79]">
+              Quantified across {impact.ranked_interventions_count} ranked transfers · {impact.cascading_risks_detected} cascading risks monitored
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-6 text-xs">
+            <div>
+              <div className="text-[#526B79]">Units Redistributable</div>
+              <div className="text-base font-bold text-[#123047]">
+                {impact.total_units_redistributable.toLocaleString()}
+              </div>
+            </div>
+            <div>
+              <div className="text-[#526B79]">PO Spend Avoided</div>
+              <div className="text-base font-bold text-[#087E78]">
+                ${impact.total_po_cost_avoided_usd.toLocaleString()}
+              </div>
+            </div>
+            <div>
+              <div className="text-[#526B79]">Wastage Prevented</div>
+              <div className="text-base font-bold text-[#2B649A]">
+                ${impact.total_wastage_avoided_usd.toLocaleString()}
+              </div>
+            </div>
+            <Link
+              to="/network-intelligence"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#087E78] text-white font-semibold hover:bg-[#066863]"
+            >
+              Review Interventions <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Facility Comparison Chart + Table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 bg-white border border-[#DFEAE7] rounded-xl p-5">
@@ -241,7 +295,8 @@ export const CommandCentrePage: React.FC = () => {
                   <th className="py-2.5 pr-4 font-medium">Medicine</th>
                   <th className="py-2.5 pr-4 font-medium">Facility</th>
                   <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Days Left</th>
-                  <th className="py-2.5 pl-3 font-medium text-right">Risk</th>
+                  <th className="py-2.5 px-3 font-medium text-right">Risk</th>
+                  <th className="py-2.5 pl-2 font-medium text-right">Simulate</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DFEAE7]">
@@ -254,8 +309,18 @@ export const CommandCentrePage: React.FC = () => {
                     <td className="py-3 px-3 text-right font-semibold whitespace-nowrap text-[#123047]">
                       {r.days_of_stock !== null ? `${r.days_of_stock}d` : "—"}
                     </td>
-                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                    <td className="py-3 px-3 text-right whitespace-nowrap">
                       <RiskBadge level={r.risk_level} />
+                    </td>
+                    <td className="py-3 pl-2 text-right whitespace-nowrap">
+                      <Link
+                        to={`/simulator?facility=${r.facility_id}&medicine=${r.medicine_id}&name=${encodeURIComponent(r.medicine_name)}`}
+                        title="Stress-test this SKU in What-If Simulator"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#DFEAE7] text-[11px] font-semibold text-[#123047] hover:bg-[#E7F4F1] hover:text-[#087E78]"
+                      >
+                        <Sliders className="w-3 h-3" />
+                        Test
+                      </Link>
                     </td>
                   </tr>
                 ))}
