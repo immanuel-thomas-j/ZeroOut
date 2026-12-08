@@ -167,7 +167,7 @@ export const Layout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-[#F5F8F7] text-[#123047] overflow-x-hidden">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
+      <aside className="hidden lg:block lg:fixed lg:inset-y-0 lg:left-0 w-64 z-40">
         {SidebarContent}
       </aside>
 
@@ -190,7 +190,7 @@ export const Layout: React.FC = () => {
         </div>
       )}
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-[#DFEAE7] px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
