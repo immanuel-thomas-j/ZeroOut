@@ -5,6 +5,7 @@ import App from "../App";
 import { RiskBadge } from "../components/RiskBadge";
 import { SimulatorPage } from "../pages/SimulatorPage";
 import { exportToCsv } from "../lib/csv";
+import { parseGs1Barcode, validateEan13 } from "../lib/barcode";
 
 describe("ZeroOut Frontend", () => {
   it("renders RiskBadge with accessible label", () => {
@@ -77,5 +78,14 @@ describe("ZeroOut Frontend", () => {
 
     clickSpy.mockRestore();
     vi.unstubAllGlobals();
+  });
+
+  it("parses GS1-128 and validates EAN-13 barcodes", () => {
+    const parsed = parseGs1Barcode("(01)08901234567005(17)270515(10)INS-COLD-2026B");
+    expect(parsed.skuHint).toBe("MED-005");
+    expect(parsed.expiryDate).toBe("2027-05-15");
+    expect(parsed.batchNumber).toBe("INS-COLD-2026B");
+    expect(validateEan13("8901234567890")).toBe(true);
+    expect(validateEan13("8901234567893")).toBe(false);
   });
 });

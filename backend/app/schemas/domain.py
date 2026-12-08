@@ -154,3 +154,21 @@ class AssistantQueryRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
     facility_id: Optional[str] = None
     medicine_id: Optional[str] = None
+
+
+class ColdChainTelemetryRequest(BaseModel):
+    facility_id: str
+    sensor_id: str = Field(default="FRIDGE-UNIT-01", min_length=2, max_length=60)
+    temperature_c: float = Field(ge=-30.0, le=50.0)
+    duration_minutes: int = Field(default=30, ge=1, le=1440)
+
+
+class ReceiveBatchRequest(BaseModel):
+    facility_id: str
+    medicine_id: str
+    batch_number: str = Field(min_length=2, max_length=64)
+    manufactured_date: date
+    expiry_date: date
+    quantity: int = Field(gt=0, le=100000)
+    barcode_raw: Optional[str] = None
+    notes: Optional[str] = None

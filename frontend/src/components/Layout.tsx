@@ -14,9 +14,11 @@ import {
   Menu,
   MessageSquareText,
   Package,
+  ScanBarcode,
   Settings,
   ShoppingCart,
   Sliders,
+  ThermometerSnowflake,
   X,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
@@ -39,6 +41,8 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/assistant", label: "Decision Briefing", icon: MessageSquareText },
   { to: "/simulator", label: "What-If Simulator", icon: Sliders },
   { to: "/map", label: "Facility Network Map", icon: MapPin },
+  { to: "/cold-chain", label: "Cold-Chain Monitor", icon: ThermometerSnowflake },
+  { to: "/receiving", label: "Dock Receiving (GS1)", icon: ScanBarcode },
   { to: "/facilities", label: "Facilities", icon: Building2 },
   { to: "/settings", label: "Settings & Users", icon: Settings },
 ];
@@ -54,6 +58,8 @@ const ROUTE_TITLES: Record<string, string> = {
   "/assistant": "Decision Briefing",
   "/simulator": "What-If Supply Chain Simulator",
   "/map": "Facility Network Map",
+  "/cold-chain": "Cold-Chain Excursion Monitor",
+  "/receiving": "GS1 / EAN-13 Dock Receiving",
   "/facilities": "Facility Management",
   "/settings": "Settings & User Management",
 };
@@ -114,7 +120,7 @@ export const Layout: React.FC = () => {
 
   const SidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-[#DFEAE7]">
-      <div className="px-5 py-5 border-b border-[#DFEAE7]">
+      <div className="px-5 py-4 border-b border-[#DFEAE7]">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-[10px] bg-[#123047] flex items-center justify-center text-white shadow-2xs">
             <ClipboardList className="w-4 h-4" />
@@ -126,7 +132,7 @@ export const Layout: React.FC = () => {
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Main navigation">
+      <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-3 space-y-0.5" aria-label="Main navigation">
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -134,7 +140,7 @@ export const Layout: React.FC = () => {
             end={to === "/"}
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-all duration-150 ${
+              `flex items-center gap-3 px-3 py-1.5 rounded-[10px] text-[13px] font-medium transition-all duration-150 ${
                 isActive
                   ? "bg-[#E7F4F1] text-[#087E78] font-semibold shadow-2xs"
                   : "text-[#526B79] hover:bg-[#F5F8F7] hover:text-[#123047]"
@@ -147,7 +153,7 @@ export const Layout: React.FC = () => {
         ))}
       </nav>
 
-      <div className="p-4 border-t border-[#DFEAE7] bg-[#F5F8F7]/70">
+      <div className="p-3.5 border-t border-[#DFEAE7] bg-[#F5F8F7]/70">
         <div className="text-xs font-semibold text-[#123047] truncate">
           {profile?.full_name || profile?.email || "Authenticated User"}
         </div>

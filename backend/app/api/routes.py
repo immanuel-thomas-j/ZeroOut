@@ -15,6 +15,8 @@ from app.core.security import (
     require_roles,
 )
 from app.engines.assistant import answer_decision_query
+from app.engines.barcode import parse_gs1_barcode
+from app.engines.cold_chain import evaluate_cold_chain_reading
 from app.engines.expiry import analyze_facility_medicine_batches
 from app.engines.forecasting import build_stockout_prediction
 from app.engines.network_intelligence import compute_network_interventions
@@ -23,9 +25,11 @@ from app.engines.redistribution import optimize_redistribution
 from app.engines.simulator import run_what_if_simulation
 from app.schemas.domain import (
     AssistantQueryRequest,
+    ColdChainTelemetryRequest,
     CreatePurchaseOrderRequest,
     CreateTransferRequest,
     InventoryAdjustmentRequest,
+    ReceiveBatchRequest,
     StockoutPrediction,
     TransferActionRequest,
     WhatIfSimulationRequest,
@@ -569,3 +573,212 @@ async def query_ai_assistant(
         procurement=procurement,
         settings=settings,
     )
+
+
+@router.get("/cold-chain/status")
+def get_cold_chain_status(user: CurrentUser = Depends(get_current_user)):
+    """Return all cold-chain medicine batches and active quarantine/excursion status."""
+    client = get_supabase_admin()
+    assert client is not None
+    snapshot = load_supply_chain_snapshot(client)
+    cold_med_ids = {
+        str(m["id"]) for m in snapshot["medicines"] if m.get("requires_cold_chain")
+    }
+    cold_batches = []
+    for b in snapshot["batches"]:
+        mid = str(b["medicine_id"])
+        if mid not in cold_med_ids:
+            continue
+        med = snapshot["medicines_by_id"].get(mid, {})
+        fac = snapshot["facilities_by_id"].get(str(b["facility_id"]), {})
+        cold_batches.append(
+            {
+                "batch_id": str(b["id"]),
+                "batch_number": b["batch_number"],
+                "facility_id": str(b["facility_id"]),
+                "facility_name": fac.get("name", ""),
+                "medicine_id": mid,
+                "medicine_name": med.get("name", ""),
+                "sku_code": med.get("sku_code", ""),
+                "quantity_on_hand": int(b["quantity_on_hand"]),
+                "expiry_date": str(b["expiry_date"]),
+                "status": b["status"],
+            }
+        )
+    cold_batches.sort(key=lambda x: (0 if x["status"] == "QUARANTINED" else 1, x["expiry_date"]))
+    return {
+        "safe_range_c": "2.0–8.0°C",
+        "cold_chain_medicines_count": len(cold_med_ids),
+        "quarantined_count": sum(1 for x in cold_batches if x["status"] == "QUARANTINED"),
+        "batches": cold_batches,
+        "facilities": [
+            {"id": str(f["id"]), "name": f["name"]} for f in snapshot["facilities"]
+        ],
+    }
+
+
+@router.post("/cold-chain/telemetry")
+def ingest_cold_chain_telemetry(
+    req: ColdChainTelemetryRequest,
+    user: CurrentUser = Depends(get_current_user),
+):
+    """Ingest IoT fridge temperature telemetry, quarantine on excursion, and propose replacements."""
+    assert_facility_write_access(user, req.facility_id)
+    client = get_supabase_admin()
+    assert client is not None
+
+    snapshot = load_supply_chain_snapshot(client, force_refresh=True)
+    fac = snapshot["facilities_by_id"].get(req.facility_id)
+    if not fac:
+        raise HTTPException(status_code=404, detail="Facility not found.")
+
+    result = evaluate_cold_chain_reading(
+        facility_id=req.facility_id,
+        facility_name=fac["name"],
+        temperature_c=req.temperature_c,
+        duration_minutes=req.duration_minutes,
+        sensor_id=req.sensor_id,
+        batches=snapshot["batches"],
+        medicines_by_id=snapshot["medicines_by_id"],
+        facilities_by_id=snapshot["facilities_by_id"],
+    )
+
+    if result["is_excursion"]:
+        for qb in result["quarantined_batches"]:
+            client.table("medicine_batches").update({"status": "QUARANTINED"}).eq(
+                "id", qb["batch_id"]
+            ).execute()
+
+        client.table("alerts").insert(
+            {
+                "id": str(uuid4()),
+                "facility_id": req.facility_id,
+                "alert_type": "EXPIRY_WARNING",
+                "severity": "CRITICAL",
+                "title": f"Cold-Chain {result['excursion_type']} ({req.temperature_c:.1f}°C)",
+                "message": result["message"],
+            }
+        ).execute()
+
+        write_audit_log(
+            client=client,
+            actor_id=user.user_id,
+            actor_role=user.role,
+            facility_id=req.facility_id,
+            action="COLD_CHAIN_EXCURSION",
+            entity_type="medicine_batches",
+            entity_id=req.sensor_id,
+            details={
+                "temperature_c": req.temperature_c,
+                "duration_minutes": req.duration_minutes,
+                "quarantined_count": len(result["quarantined_batches"]),
+            },
+        )
+        invalidate_snapshot_cache()
+
+    return result
+
+
+@router.post("/inventory/receive-batch", status_code=status.HTTP_201_CREATED)
+def receive_batch_via_barcode(
+    req: ReceiveBatchRequest,
+    user: CurrentUser = Depends(get_current_user),
+):
+    """Receive or increment a medicine batch at a PHC/hospital receiving dock (GS1 / EAN-13)."""
+    assert_facility_write_access(user, req.facility_id)
+    if req.expiry_date <= req.manufactured_date:
+        raise HTTPException(status_code=400, detail="Expiry date must be after manufactured date.")
+
+    client = get_supabase_admin()
+    assert client is not None
+
+    med_res = (
+        client.table("medicines")
+        .select("id, name, unit_cost_usd, default_supplier_id")
+        .eq("id", req.medicine_id)
+        .limit(1)
+        .execute()
+    )
+    if not med_res.data:
+        raise HTTPException(status_code=404, detail="Medicine not found.")
+    med = med_res.data[0]
+
+    existing = (
+        client.table("medicine_batches")
+        .select("id, quantity_on_hand")
+        .eq("facility_id", req.facility_id)
+        .eq("medicine_id", req.medicine_id)
+        .eq("batch_number", req.batch_number)
+        .limit(1)
+        .execute()
+    )
+
+    if existing.data:
+        batch_id = str(existing.data[0]["id"])
+        new_qty = int(existing.data[0]["quantity_on_hand"]) + req.quantity
+        client.table("medicine_batches").update(
+            {
+                "quantity_on_hand": new_qty,
+                "status": "ACTIVE",
+                "expiry_date": req.expiry_date.isoformat(),
+            }
+        ).eq("id", batch_id).execute()
+    else:
+        batch_id = str(uuid4())
+        new_qty = req.quantity
+        client.table("medicine_batches").insert(
+            {
+                "id": batch_id,
+                "facility_id": req.facility_id,
+                "medicine_id": req.medicine_id,
+                "supplier_id": med.get("default_supplier_id"),
+                "batch_number": req.batch_number,
+                "manufactured_date": req.manufactured_date.isoformat(),
+                "expiry_date": req.expiry_date.isoformat(),
+                "initial_quantity": req.quantity,
+                "quantity_on_hand": req.quantity,
+                "reserved_quantity": 0,
+                "unit_cost_usd": float(med.get("unit_cost_usd", 1.0)),
+                "status": "ACTIVE",
+            }
+        ).execute()
+
+    parsed_barcode = parse_gs1_barcode(req.barcode_raw) if req.barcode_raw else None
+    client.table("inventory_movements").insert(
+        {
+            "id": str(uuid4()),
+            "facility_id": req.facility_id,
+            "medicine_id": req.medicine_id,
+            "batch_id": batch_id,
+            "movement_type": "RECEIPT",
+            "quantity_delta": req.quantity,
+            "balance_after": new_qty,
+            "reference_type": "BARCODE_DOCK_RECEIPT",
+            "reason": req.notes or f"Dock barcode receipt ({req.batch_number})",
+            "performed_by": user.user_id,
+        }
+    ).execute()
+
+    write_audit_log(
+        client=client,
+        actor_id=user.user_id,
+        actor_role=user.role,
+        facility_id=req.facility_id,
+        action="BATCH_RECEIVED_BARCODE",
+        entity_type="medicine_batches",
+        entity_id=batch_id,
+        details={
+            "batch_number": req.batch_number,
+            "quantity": req.quantity,
+            "expiry_date": req.expiry_date.isoformat(),
+            "barcode_parsed": parsed_barcode,
+        },
+    )
+    invalidate_snapshot_cache()
+
+    return {
+        "batch_id": batch_id,
+        "batch_number": req.batch_number,
+        "medicine_name": med["name"],
+        "new_quantity_on_hand": new_qty,
+    }

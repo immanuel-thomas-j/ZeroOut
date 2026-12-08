@@ -39,6 +39,12 @@ const NetworkMapPage = lazy(() =>
 const FacilitiesPage = lazy(() =>
   import("./pages/FacilitiesPage").then((m) => ({ default: m.FacilitiesPage }))
 );
+const ColdChainPage = lazy(() =>
+  import("./pages/ColdChainPage").then((m) => ({ default: m.ColdChainPage }))
+);
+const ReceivingPage = lazy(() =>
+  import("./pages/ReceivingPage").then((m) => ({ default: m.ReceivingPage }))
+);
 const SettingsPage = lazy(() =>
   import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage }))
 );
@@ -115,6 +121,8 @@ const ProtectedRoutes: React.FC = () => {
           <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/simulator" element={<SimulatorPage />} />
           <Route path="/map" element={<NetworkMapPage />} />
+          <Route path="/cold-chain" element={<ColdChainPage />} />
+          <Route path="/receiving" element={<ReceivingPage />} />
           <Route path="/facilities" element={<FacilitiesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
