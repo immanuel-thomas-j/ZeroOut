@@ -1,0 +1,123 @@
+import React, { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import { apiRequest } from "../lib/api";
+import type { CommandCentreData, RedistributionProposal } from "../types/domain";
+
+export const NetworkMapPage: React.FC = () => {
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const leafletMapRef = useRef<L.Map | null>(null);
+  const [summary, setSummary] = useState<CommandCentreData | null>(null);
+  const [proposals, setProposals] = useState<RedistributionProposal[]>([]);
+
+  useEffect(() => {
+    Promise.all([
+      apiRequest<CommandCentreData>("/command-centre"),
+      apiRequest<RedistributionProposal[]>("/redistribution/proposals"),
+    ]).then(([cc, props]) => {
+      setSummary(cc);
+      setProposals(props);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current || !summary) return;
+    if (leafletMapRef.current) {
+      leafletMapRef.current.remove();
+    }
+
+    const facilities = summary.facility_comparison;
+    const centerLat = facilities[0]?.latitude ?? 12.9716;
+    const centerLng = facilities[0]?.longitude ?? 77.5946;
+
+    const map = L.map(mapRef.current).setView([centerLat, centerLng], 9);
+    leafletMapRef.current = map;
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    const coordsById = new Map<string, [number, number]>();
+
+    facilities.forEach((f) => {
+      coordsById.set(f.facility_id, [f.latitude, f.longitude]);
+      const color =
+        f.health_status === "CRITICAL"
+          ? "#C64C4C"
+          : f.health_status === "AT_RISK"
+            ? "#D89A32"
+            : "#126B68";
+
+      L.circleMarker([f.latitude, f.longitude], {
+        radius: 10,
+        color,
+        fillColor: color,
+        fillOpacity: 0.75,
+        weight: 2,
+      })
+        .bindPopup(
+          `<div style="font-family:Inter,sans-serif;font-size:12px;">
+            <strong>${f.name}</strong><br/>
+            Type: ${f.facility_type} | District: ${f.district}<br/>
+            Status: <b>${f.health_status}</b><br/>
+            Usable Stock: ${f.total_usable_stock.toLocaleString()} units<br/>
+            Critical SKUs: ${f.critical_skus}
+          </div>`
+        )
+        .addTo(map);
+    });
+
+    proposals.slice(0, 10).forEach((p) => {
+      const src = coordsById.get(p.source_facility_id);
+      const dst = coordsById.get(p.destination_facility_id);
+      if (src && dst) {
+        L.polyline([src, dst], {
+          color: "#3569A8",
+          weight: 2.5,
+          dashArray: "6 6",
+        })
+          .bindPopup(
+            `<div style="font-family:Inter,sans-serif;font-size:12px;">
+              <strong>Recommended Transfer</strong><br/>
+              ${p.medicine_name}: ${p.quantity} units<br/>
+              ${p.source_facility_name} &rarr; ${p.destination_facility_name}<br/>
+              ${p.distance_km} km (~${p.estimated_transit_hours}h)
+            </div>`
+          )
+          .addTo(map);
+      }
+    });
+
+    return () => {
+      map.remove();
+      leafletMapRef.current = null;
+    };
+  }, [summary, proposals]);
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-white border border-[#E5EAE8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-3 h-3 rounded-full bg-[#126B68]" /> Healthy Surplus
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-3 h-3 rounded-full bg-[#D89A32]" /> At Risk
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-3 h-3 rounded-full bg-[#C64C4C]" /> Critical Stockout
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <span className="w-5 border-t-2 border-dashed border-[#3569A8]" /> Recommended Transfer Route
+          </span>
+        </div>
+        <span className="px-2.5 py-1 rounded bg-[#FDF4E3] text-[#A87218] font-medium">
+          Simulated Facility Coordinates
+        </span>
+      </div>
+
+      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
+        <div ref={mapRef} className="w-full h-[540px]" />
+      </div>
+    </div>
+  );
+};

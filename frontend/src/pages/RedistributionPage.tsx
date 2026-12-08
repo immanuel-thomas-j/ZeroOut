@@ -1,0 +1,250 @@
+import React, { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2, Send, Truck, XCircle } from "lucide-react";
+import { apiRequest } from "../lib/api";
+import { supabase } from "../lib/supabase";
+import type { RedistributionProposal } from "../types/domain";
+import { RiskBadge } from "../components/RiskBadge";
+
+interface PersistedTransfer {
+  id: string;
+  transfer_number: string;
+  status: string;
+  priority: string;
+  distance_km: number;
+  estimated_transit_hours: number;
+  justification: string;
+  created_at: string;
+  source?: { name: string } | null;
+  destination?: { name: string } | null;
+}
+
+export const RedistributionPage: React.FC = () => {
+  const [proposals, setProposals] = useState<RedistributionProposal[]>([]);
+  const [transfers, setTransfers] = useState<PersistedTransfer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+
+  const loadAll = async () => {
+    setLoading(true);
+    try {
+      const [propRes, trRes] = await Promise.all([
+        apiRequest<RedistributionProposal[]>("/redistribution/proposals"),
+        supabase
+          ? supabase
+              .from("stock_transfers")
+              .select(
+                "id, transfer_number, status, priority, distance_km, estimated_transit_hours, justification, created_at, source:facilities!source_facility_id(name), destination:facilities!destination_facility_id(name)"
+              )
+              .order("created_at", { ascending: false })
+              .limit(30)
+          : Promise.resolve({ data: [] }),
+      ]);
+      setProposals(propRes);
+      if (trRes.data) setTransfers(trRes.data as unknown as PersistedTransfer[]);
+    } catch (err) {
+      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Failed to load transfers." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  const createProposal = async (p: RedistributionProposal) => {
+    setFeedback(null);
+    try {
+      const res = await apiRequest<{ transfer_number: string }>("/transfers", {
+        method: "POST",
+        body: JSON.stringify({
+          source_facility_id: p.source_facility_id,
+          destination_facility_id: p.destination_facility_id,
+          medicine_id: p.medicine_id,
+          batch_id: p.batch_id,
+          quantity: p.quantity,
+          priority: p.priority,
+          distance_km: p.distance_km,
+          estimated_transit_hours: p.estimated_transit_hours,
+          justification: p.justification,
+        }),
+      });
+      setFeedback({
+        type: "ok",
+        msg: `Transfer proposal ${res.transfer_number} created (PROPOSED). Approve and execute to move stock.`,
+      });
+      await loadAll();
+    } catch (err) {
+      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Failed to create proposal." });
+    }
+  };
+
+  const handleAction = async (id: string, action: "APPROVE" | "DISPATCH" | "COMPLETE" | "REJECT" | "CANCEL") => {
+    setFeedback(null);
+    try {
+      await apiRequest(`/transfers/${id}/action`, {
+        method: "POST",
+        body: JSON.stringify({ action }),
+      });
+      setFeedback({ type: "ok", msg: `Transfer action ${action} executed successfully.` });
+      await loadAll();
+    } catch (err) {
+      setFeedback({ type: "err", msg: err instanceof Error ? err.message : "Action failed." });
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {feedback && (
+        <div
+          className={`p-3 rounded-md text-xs border ${
+            feedback.type === "ok"
+              ? "bg-[#E5F2EF] border-[#C4E1DA] text-[#126B68]"
+              : "bg-[#FBEAEA] border-[#F0CACA] text-[#C64C4C]"
+          }`}
+        >
+          {feedback.msg}
+        </div>
+      )}
+
+      {/* Engine Proposals */}
+      <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
+        <div className="mb-4">
+          <h2 className="text-sm font-semibold text-[#172B36]">
+            Recommended Inter-Facility Transfers ({proposals.length})
+          </h2>
+          <p className="text-xs text-[#667781]">
+            Constraint-verified proposals: donor facilities strictly remain above safety stock and batch expiry exceeds transit time + 14d buffer.
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="py-6 text-xs text-[#667781]">Running constraint optimization...</div>
+        ) : proposals.length === 0 ? (
+          <div className="py-6 text-xs text-[#667781]">No feasible redistribution proposals at this time.</div>
+        ) : (
+          <div className="space-y-3">
+            {proposals.map((p) => (
+              <div
+                key={p.proposal_key}
+                className="border border-[#E5EAE8] rounded-md p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
+                <div className="space-y-1 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <RiskBadge level={p.priority} />
+                    <span className="text-sm font-semibold text-[#172B36]">
+                      {p.medicine_name} · {p.quantity} units
+                    </span>
+                    <span className="text-xs font-mono text-[#667781]">
+                      Batch {p.batch_number} (Exp {p.batch_expiry_date})
+                    </span>
+                  </div>
+                  <div className="text-xs font-medium text-[#126B68] flex items-center gap-1.5">
+                    <span>{p.source_facility_name}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span>{p.destination_facility_name}</span>
+                    <span className="text-[#667781]">
+                      ({p.distance_km} km · ~{p.estimated_transit_hours}h)
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#667781]">{p.justification}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => createProposal(p)}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#126B68] text-white text-xs font-semibold rounded-md hover:bg-[#0E5754]"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  Create Proposal
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Persisted Transfer Lifecycle */}
+      <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
+        <h2 className="text-sm font-semibold text-[#172B36] mb-3">
+          Transfer Orders & Approval Queue ({transfers.length})
+        </h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+              <tr>
+                <th className="px-3 py-2.5 font-medium">Transfer #</th>
+                <th className="px-3 py-2.5 font-medium">Route</th>
+                <th className="px-3 py-2.5 font-medium">Status</th>
+                <th className="px-3 py-2.5 font-medium">Justification</th>
+                <th className="px-3 py-2.5 font-medium text-right">Workflow Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAE8]">
+              {transfers.map((t) => (
+                <tr key={t.id}>
+                  <td className="px-3 py-3 font-mono font-semibold">{t.transfer_number}</td>
+                  <td className="px-3 py-3">
+                    {t.source?.name ?? "Source"} → {t.destination?.name ?? "Destination"}
+                  </td>
+                  <td className="px-3 py-3">
+                    <RiskBadge
+                      level={t.status === "COMPLETED" ? "HEALTHY" : t.status === "REJECTED" ? "CRITICAL" : "MEDIUM"}
+                      label={t.status}
+                    />
+                  </td>
+                  <td className="px-3 py-3 text-[#667781] max-w-xs truncate">{t.justification}</td>
+                  <td className="px-3 py-3 text-right space-x-1.5 whitespace-nowrap">
+                    {t.status === "PROPOSED" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleAction(t.id, "APPROVE")}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#126B68] text-white rounded text-[11px] font-semibold"
+                        >
+                          <CheckCircle2 className="w-3 h-3" /> Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAction(t.id, "REJECT")}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#F0CACA] text-[#C64C4C] rounded text-[11px] font-semibold"
+                        >
+                          <XCircle className="w-3 h-3" /> Reject
+                        </button>
+                      </>
+                    )}
+                    {t.status === "APPROVED" && (
+                      <button
+                        type="button"
+                        onClick={() => handleAction(t.id, "DISPATCH")}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#3569A8] text-white rounded text-[11px] font-semibold"
+                      >
+                        <Truck className="w-3 h-3" /> Dispatch
+                      </button>
+                    )}
+                    {(t.status === "APPROVED" || t.status === "IN_TRANSIT") && (
+                      <button
+                        type="button"
+                        onClick={() => handleAction(t.id, "COMPLETE")}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#126B68] text-white rounded text-[11px] font-semibold"
+                      >
+                        <CheckCircle2 className="w-3 h-3" /> Complete Transfer
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {transfers.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-3 py-6 text-center text-[#667781]">
+                    No persisted transfer orders yet. Create a proposal above to begin the workflow.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};

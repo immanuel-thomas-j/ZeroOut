@@ -1,0 +1,171 @@
+import React, { useEffect, useState } from "react";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import { apiRequest } from "../lib/api";
+import type { StockoutPrediction } from "../types/domain";
+import { RiskBadge } from "../components/RiskBadge";
+
+export const PredictionsPage: React.FC = () => {
+  const [predictions, setPredictions] = useState<StockoutPrediction[]>([]);
+  const [selected, setSelected] = useState<StockoutPrediction | null>(null);
+  const [riskFilter, setRiskFilter] = useState<string>("ALL");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    apiRequest<StockoutPrediction[]>("/predictions")
+      .then((res) => {
+        setPredictions(res);
+        if (res.length > 0) setSelected(res[0]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const visible = predictions.filter((p) => riskFilter === "ALL" || p.risk_level === riskFilter);
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white border border-[#E5EAE8] rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="text-xs text-[#667781]">
+          Forecasting model: Blended Exponential Smoothing (α=0.30) + 14-day Moving Average with demand variability safety buffer.
+        </div>
+        <select
+          value={riskFilter}
+          onChange={(e) => setRiskFilter(e.target.value)}
+          aria-label="Filter predictions by risk"
+          className="px-3 py-1.5 text-xs font-medium border border-[#E5EAE8] rounded-md bg-white"
+        >
+          <option value="ALL">All Risk Tiers ({predictions.length})</option>
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+          <option value="OVERSTOCK">OVERSTOCK</option>
+        </select>
+      </div>
+
+      {selected && (
+        <div className="bg-white border border-[#E5EAE8] rounded-lg p-5">
+          <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold text-[#172B36]">
+                  {selected.medicine_name} — {selected.facility_name}
+                </h2>
+                <RiskBadge level={selected.risk_level} />
+              </div>
+              <p className="text-xs text-[#667781] mt-1">{selected.explanation}</p>
+            </div>
+            <div className="flex gap-5 text-xs">
+              <div>
+                <div className="text-[#667781]">Forecast Daily</div>
+                <div className="font-bold text-[#172B36]">{selected.forecast_daily_demand} /day</div>
+              </div>
+              <div>
+                <div className="text-[#667781]">Reorder Point</div>
+                <div className="font-bold text-[#172B36]">{selected.reorder_point} units</div>
+              </div>
+              <div>
+                <div className="text-[#667781]">Stockout Date</div>
+                <div className="font-bold text-[#C64C4C]">{selected.predicted_stockout_date ?? "No depletion"}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+              <div className="text-xs font-semibold text-[#172B36] mb-2">30-Day Historical Consumption</div>
+              <div className="h-52">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={selected.historical_series}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE8" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#667781" }} />
+                    <YAxis tick={{ fontSize: 10, fill: "#667781" }} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="consumption" stroke="#3569A8" fill="#EAF0F8" name="Daily Units" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div>
+              <div className="text-xs font-semibold text-[#172B36] mb-2">14-Day Projected Stock Trajectory</div>
+              <div className="h-52">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={selected.projected_series}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E5EAE8" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "#667781" }} />
+                    <YAxis tick={{ fontSize: 10, fill: "#667781" }} />
+                    <Tooltip />
+                    <Area type="monotone" dataKey="projected_stock" stroke="#126B68" fill="#E5F2EF" name="Projected Stock" />
+                    <Area type="monotone" dataKey="safety_stock" stroke="#C64C4C" fill="none" strokeDasharray="4 4" name="Safety Stock" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white border border-[#E5EAE8] rounded-lg overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F7F8F6] border-b border-[#E5EAE8] text-[#667781]">
+              <tr>
+                <th className="px-4 py-3 font-medium">Medicine</th>
+                <th className="px-4 py-3 font-medium">Facility</th>
+                <th className="px-4 py-3 font-medium text-right">Usable</th>
+                <th className="px-4 py-3 font-medium text-right">Daily Forecast</th>
+                <th className="px-4 py-3 font-medium text-right">ROP</th>
+                <th className="px-4 py-3 font-medium text-right">Days Left</th>
+                <th className="px-4 py-3 font-medium">Stockout Date</th>
+                <th className="px-4 py-3 font-medium">Risk</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5EAE8]">
+              {loading ? (
+                <tr>
+                  <td colSpan={8} className="px-4 py-8 text-center text-[#667781]">
+                    Computing predictive stockout models...
+                  </td>
+                </tr>
+              ) : (
+                visible.map((p) => (
+                  <tr
+                    key={`${p.facility_id}-${p.medicine_id}`}
+                    onClick={() => setSelected(p)}
+                    className={`cursor-pointer hover:bg-[#F7F8F6] ${
+                      selected?.facility_id === p.facility_id && selected?.medicine_id === p.medicine_id
+                        ? "bg-[#E5F2EF]/50"
+                        : ""
+                    }`}
+                  >
+                    <td className="px-4 py-3 font-semibold text-[#172B36]">{p.medicine_name}</td>
+                    <td className="px-4 py-3 text-[#667781]">{p.facility_name}</td>
+                    <td className="px-4 py-3 text-right font-medium">{p.usable_stock}</td>
+                    <td className="px-4 py-3 text-right">{p.forecast_daily_demand}</td>
+                    <td className="px-4 py-3 text-right">{p.reorder_point}</td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {p.days_of_stock !== null ? `${p.days_of_stock}d` : "—"}
+                    </td>
+                    <td className="px-4 py-3">{p.predicted_stockout_date ?? "—"}</td>
+                    <td className="px-4 py-3">
+                      <RiskBadge level={p.risk_level} />
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};
