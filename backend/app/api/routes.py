@@ -17,6 +17,7 @@ from app.core.security import (
 from app.engines.assistant import answer_decision_query
 from app.engines.expiry import analyze_facility_medicine_batches
 from app.engines.forecasting import build_stockout_prediction
+from app.engines.network_intelligence import compute_network_interventions
 from app.engines.procurement import compute_procurement_plan
 from app.engines.redistribution import optimize_redistribution
 from app.engines.simulator import run_what_if_simulation
@@ -253,6 +254,31 @@ def adjust_inventory(
         return rpc_res.data
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/network-intelligence")
+def get_network_intelligence(user: CurrentUser = Depends(get_current_user)):
+    """Unified Network Intelligence Engine: ranked interventions, counterfactuals, and cascading risks."""
+    client = get_supabase_admin()
+    assert client is not None
+    snapshot = load_supply_chain_snapshot(client)
+    preds = _compute_all_predictions(snapshot)
+    forecast_by_pair = {(p.facility_id, p.medicine_id): p.forecast_daily_demand for p in preds}
+    facility_names = {fid: f["name"] for fid, f in snapshot["facilities_by_id"].items()}
+    expiry_items = analyze_facility_medicine_batches(
+        batches=snapshot["batches"],
+        facility_names=facility_names,
+        medicine_info=snapshot["medicines_by_id"],
+        forecast_by_pair=forecast_by_pair,
+    )
+    return compute_network_interventions(
+        predictions=preds,
+        expiry_items=expiry_items,
+        batches=snapshot["batches"],
+        facilities_by_id=snapshot["facilities_by_id"],
+        medicines_by_id=snapshot["medicines_by_id"],
+        suppliers_by_id=snapshot["suppliers_by_id"],
+    )
 
 
 @router.get("/redistribution/proposals")

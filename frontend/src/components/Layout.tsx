@@ -8,6 +8,7 @@ import {
   Building2,
   ClipboardList,
   Clock,
+  GitBranch,
   LogOut,
   MapPin,
   Menu,
@@ -29,6 +30,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { to: "/", label: "Command Centre", icon: Activity },
+  { to: "/network-intelligence", label: "Network Intelligence", icon: GitBranch },
   { to: "/inventory", label: "Multi-Facility Inventory", icon: Package },
   { to: "/predictions", label: "Stockout Intelligence", icon: AlertTriangle },
   { to: "/expiry", label: "Expiry & FEFO", icon: Clock },
@@ -43,6 +45,7 @@ const NAV_ITEMS: NavItem[] = [
 
 const ROUTE_TITLES: Record<string, string> = {
   "/": "Operations Command Centre",
+  "/network-intelligence": "Network Intelligence Engine",
   "/inventory": "Multi-Facility Inventory",
   "/predictions": "Predictive Stockout Intelligence",
   "/expiry": "Expiry Intelligence (FEFO)",

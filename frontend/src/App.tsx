@@ -5,6 +5,7 @@ import { Layout } from "./components/Layout";
 import { Skeleton } from "./components/Skeleton";
 import { LoginPage } from "./pages/LoginPage";
 import { CommandCentrePage } from "./pages/CommandCentrePage";
+import { NetworkIntelligencePage } from "./pages/NetworkIntelligencePage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { PredictionsPage } from "./pages/PredictionsPage";
 import { ExpiryPage } from "./pages/ExpiryPage";
@@ -45,6 +46,7 @@ const ProtectedRoutes: React.FC = () => {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<CommandCentrePage />} />
+        <Route path="/network-intelligence" element={<NetworkIntelligencePage />} />
         <Route path="/inventory" element={<InventoryPage />} />
         <Route path="/predictions" element={<PredictionsPage />} />
         <Route path="/expiry" element={<ExpiryPage />} />
