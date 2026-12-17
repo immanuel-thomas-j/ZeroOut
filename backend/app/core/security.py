@@ -74,10 +74,17 @@ async def get_current_user(
                 "sub": user_resp.user.id,
                 "email": user_resp.user.email or "",
             }
+    except HTTPException:
+        raise
     except jwt.PyJWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Invalid or expired token: {exc}",
+        ) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=f"Invalid or expired session token: {exc}",
         ) from exc
 
     user_id = payload.get("sub")

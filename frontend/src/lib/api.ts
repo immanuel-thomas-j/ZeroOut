@@ -75,7 +75,18 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     }
   };
 
-  const res = await doFetch();
+  let res = await doFetch();
+
+  if (res.status === 401 && supabase) {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    if (refreshed.session?.access_token) {
+      headers["Authorization"] = `Bearer ${refreshed.session.access_token}`;
+      res = await doFetch();
+    }
+    if (res.status === 401) {
+      await supabase.auth.signOut({ scope: "local" });
+    }
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;

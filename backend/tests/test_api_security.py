@@ -198,3 +198,33 @@ def test_assistant_rate_limiter_returns_429(monkeypatch):
         simulations_router._enforce_assistant_rate_limit("rate-test-user")
     assert exc.value.status_code == 429
     simulations_router._assistant_requests.clear()
+
+
+def test_stale_supabase_session_returns_401_with_cors(monkeypatch):
+    from types import SimpleNamespace
+    from app.core import security as security_mod
+    from app.core.config import Settings
+
+    class BrokenAuth:
+        def get_user(self, _token: str):
+            raise RuntimeError("Session from session_id claim in JWT does not exist")
+
+    fake_client = SimpleNamespace(auth=BrokenAuth())
+    monkeypatch.setattr(security_mod, "require_supabase_admin", lambda: fake_client)
+    app.dependency_overrides[security_mod.get_settings] = lambda: Settings(
+        supabase_url="https://example.supabase.co",
+        supabase_service_role_key="test-service-key",
+        supabase_jwt_secret="",
+    )
+    try:
+        resp = client.get(
+            "/api/v1/command-centre",
+            headers={
+                "Authorization": "Bearer stale-session-jwt",
+                "Origin": "https://zero-out-five.vercel.app",
+            },
+        )
+        assert resp.status_code == 401
+        assert resp.headers.get("access-control-allow-origin") == "https://zero-out-five.vercel.app"
+    finally:
+        app.dependency_overrides.clear()
