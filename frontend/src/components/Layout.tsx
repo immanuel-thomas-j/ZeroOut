@@ -195,7 +195,6 @@ const ROUTE_TITLES: Record<string, string> = {
   "/expiry": "Expiry Intelligence (FEFO)",
   "/redistribution": "Smart Redistribution Engine",
   "/procurement": "Intelligent Procurement",
-  "/assistant": "Decision Briefing",
   "/simulator": "What-If Supply Chain Simulator",
   "/map": "Facility Network Map",
   "/cold-chain": "Cold-Chain Excursion Monitor",
@@ -313,9 +312,7 @@ export const Layout: React.FC = () => {
       : NAV_GROUPS.flatMap((g) => g.items).find((item) => location.pathname.startsWith(item.to));
   const currentTitle = matchedNavItem
     ? t(matchedNavItem.labelKey, ROUTE_TITLES[location.pathname] ?? matchedNavItem.label)
-    : location.pathname === "/assistant"
-      ? t("nav.assistant", "Decision Briefing")
-      : (ROUTE_TITLES[location.pathname] ?? "Operations");
+    : (ROUTE_TITLES[location.pathname] ?? "Operations");
   const displayName = profile?.full_name || profile?.email || "Authenticated User";
   const initials = displayName
     .split(/\s+/)

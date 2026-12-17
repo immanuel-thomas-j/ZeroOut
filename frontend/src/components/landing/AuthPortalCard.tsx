@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowRight,
@@ -47,6 +47,7 @@ const DEMO_PERSONAS = [
 
 export const AuthPortalCard: React.FC = () => {
   const { session, signIn, signUp, isConfigured } = useAuth();
+  const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>("coordinator");
   const [email, setEmail] = useState(DEMO_PERSONAS[0].email);
@@ -74,6 +75,7 @@ export const AuthPortalCard: React.FC = () => {
     setSubmitting(true);
     try {
       await signIn(persona.email, persona.pass);
+      navigate("/");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Demo login failed.");
     } finally {
@@ -89,6 +91,7 @@ export const AuthPortalCard: React.FC = () => {
     try {
       if (mode === "signin") {
         await signIn(email, password);
+        navigate("/");
       } else {
         await signUp(email, password, fullName, role);
         setInfo("Account created. Check your email or sign in.");

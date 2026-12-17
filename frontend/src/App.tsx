@@ -4,7 +4,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { AccessibilityProvider } from "./contexts/AccessibilityContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import { Layout } from "./components/Layout";
-import { ColdStartLoadingBanner, KpiGridSkeleton, Skeleton, TableSkeleton } from "./components/Skeleton";
+import { ColdStartLoadingBanner, KpiGridSkeleton, TableSkeleton } from "./components/Skeleton";
 import { LoginPage } from "./pages/LoginPage";
 
 const CommandCentrePage = lazy(() =>
@@ -30,9 +30,6 @@ const RedistributionPage = lazy(() =>
 );
 const ProcurementPage = lazy(() =>
   import("./pages/ProcurementPage").then((m) => ({ default: m.ProcurementPage }))
-);
-const AssistantPage = lazy(() =>
-  import("./pages/AssistantPage").then((m) => ({ default: m.AssistantPage }))
 );
 const SimulatorPage = lazy(() =>
   import("./pages/SimulatorPage").then((m) => ({ default: m.SimulatorPage }))
@@ -101,17 +98,18 @@ const ProtectedRoutes: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F5F8F7] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white border border-[#DFEAE7] rounded-xl p-6 space-y-4">
-          <div className="flex items-center gap-3">
-            <Skeleton className="w-9 h-9 rounded-[10px]" />
-            <div className="space-y-2 flex-1">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-3 w-48" />
+        <div className="w-full max-w-sm bg-white border border-[#DFEAE7] rounded-2xl p-6 shadow-sm space-y-5 text-center">
+          <div className="flex flex-col items-center gap-3">
+            <img src="/favicon.svg" alt="ZeroOut" className="w-11 h-11 rounded-xl shadow-xs ring-1 ring-[#DFEAE7]" />
+            <div>
+              <div className="text-base font-bold text-[#123047]">ZeroOut</div>
+              <div className="text-xs text-[#526B79]">Clinical Supply Intelligence</div>
             </div>
           </div>
-          <Skeleton className="h-10 w-full rounded-[10px]" />
-          <Skeleton className="h-10 w-full rounded-[10px]" />
-          <ColdStartLoadingBanner label="Restoring authenticated session..." />
+          <div className="flex items-center justify-center gap-2.5 py-2 px-3 rounded-xl bg-[#F5F8F7] border border-[#DFEAE7]">
+            <span className="w-4 h-4 rounded-full border-2 border-[#087E78] border-t-transparent animate-spin shrink-0" />
+            <span className="text-xs font-medium text-[#123047]">Restoring session...</span>
+          </div>
         </div>
       </div>
     );
@@ -134,7 +132,6 @@ const ProtectedRoutes: React.FC = () => {
           <Route path="/expiry" element={<ExpiryPage />} />
           <Route path="/redistribution" element={<RedistributionPage />} />
           <Route path="/procurement" element={<ProcurementPage />} />
-          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/simulator" element={<SimulatorPage />} />
           <Route path="/map" element={<NetworkMapPage />} />
           <Route path="/cold-chain" element={<ColdChainPage />} />

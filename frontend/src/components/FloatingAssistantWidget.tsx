@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   Languages,
-  Maximize2,
   MessageSquareText,
   Mic,
   MicOff,
@@ -158,15 +156,6 @@ export const FloatingAssistantWidget: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <Link
-                to="/assistant"
-                onClick={() => setOpen(false)}
-                title={t("assistant.fullView", "Full View")}
-                aria-label={t("assistant.fullView", "Full View")}
-                className="p-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 transition-colors"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-              </Link>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
