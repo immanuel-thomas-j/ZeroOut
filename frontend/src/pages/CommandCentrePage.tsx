@@ -274,47 +274,50 @@ export const CommandCentrePage: React.FC = () => {
 
       {/* Expected Network Impact Strip */}
       {impact && (
-        <div className="bg-[#E7F4F1]/75 border border-[#C5E4DD] rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-[#123047]">
-              Expected Network Impact (If Recommended Interventions Executed)
-            </div>
-            <div className="text-xs text-[#526B79]">
-              Quantified across {impact.ranked_interventions_count} ranked transfers · {impact.cascading_risks_detected} cascading risks monitored
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs">
-            <div>
-              <div className="text-[#526B79]">Units Redistributable</div>
-              <div className="text-base font-bold text-[#123047]">
-                {impact.total_units_redistributable.toLocaleString()}
+        <div className="bg-[#E7F4F1]/75 border border-[#C5E4DD] rounded-xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#123047]">
+                Expected Network Impact (If Recommended Interventions Executed)
+              </div>
+              <div className="text-xs text-[#526B79]">
+                Quantified across {impact.ranked_interventions_count} ranked transfers · {impact.cascading_risks_detected} cascading risks monitored
               </div>
             </div>
-            <div>
-              <div className="text-[#526B79]">PO Spend Avoided</div>
-              <div className="text-base font-bold text-[#087E78]">
-                {formatINR(impact.total_po_cost_avoided_usd)}
-              </div>
-            </div>
-            <div>
-              <div className="text-[#526B79]">Wastage Prevented</div>
-              <div className="text-base font-bold text-[#2B649A]">
-                {formatINR(impact.total_wastage_avoided_usd)}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
                 to="/sustainability"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#087E78] text-[#087E78] bg-white font-semibold hover:bg-[#F5F8F7]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#087E78] text-[#087E78] bg-white text-xs font-semibold hover:bg-[#F5F8F7]"
               >
                 Sustainability Report
               </Link>
               <Link
                 to="/network-intelligence"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#087E78] text-white font-semibold hover:bg-[#066863]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#087E78] text-white text-xs font-semibold hover:bg-[#066863]"
               >
                 Review Interventions <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="bg-white/90 border border-[#C5E4DD] rounded-lg px-4 py-3">
+              <div className="text-[#526B79]">Units Redistributable</div>
+              <div className="text-lg font-bold text-[#123047] mt-0.5">
+                {impact.total_units_redistributable.toLocaleString()}
+              </div>
+            </div>
+            <div className="bg-white/90 border border-[#C5E4DD] rounded-lg px-4 py-3">
+              <div className="text-[#526B79]">PO Spend Avoided</div>
+              <div className="text-lg font-bold text-[#087E78] mt-0.5">
+                {formatINR(impact.total_po_cost_avoided_usd)}
+              </div>
+            </div>
+            <div className="bg-white/90 border border-[#C5E4DD] rounded-lg px-4 py-3">
+              <div className="text-[#526B79]">Wastage Prevented</div>
+              <div className="text-lg font-bold text-[#2B649A] mt-0.5">
+                {formatINR(impact.total_wastage_avoided_usd)}
+              </div>
             </div>
           </div>
         </div>

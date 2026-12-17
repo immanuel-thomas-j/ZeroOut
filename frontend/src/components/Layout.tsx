@@ -342,13 +342,8 @@ export const Layout: React.FC = () => {
             className="w-9 h-9 rounded-xl shadow-xs ring-1 ring-[#DFEAE7] shrink-0 transition-transform duration-150 group-hover:scale-105"
           />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tracking-tight text-[#123047] group-hover:text-[#087E78] transition-colors">
-                ZeroOut
-              </span>
-              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded bg-[#E7F4F1] text-[#087E78]">
-                IN
-              </span>
+            <div className="text-sm font-bold tracking-tight text-[#123047] group-hover:text-[#087E78] transition-colors">
+              ZeroOut
             </div>
             <div className="text-[11px] font-medium text-[#526B79] truncate">
               {t("brand.tagline", "Clinical Supply Intelligence")}
@@ -386,7 +381,7 @@ export const Layout: React.FC = () => {
           )}
         </NavLink>
 
-        <div className="space-y-1.5 pt-1">
+        <div className="space-y-1 pt-1">
           {NAV_GROUPS.map((group) => {
             const isExpanded = Boolean(expandedGroups[group.id]);
             const groupLabel =
@@ -396,65 +391,59 @@ export const Layout: React.FC = () => {
                   ? t("nav.group.network", group.label)
                   : t("nav.group.insights", group.label);
             return (
-              <div
-                key={group.id}
-                className={`rounded-xl transition-colors ${
-                  isExpanded ? "bg-[#F5F8F7]/55 pb-1.5" : ""
-                }`}
-              >
+              <div key={group.id} className="space-y-0.5">
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id)}
                   aria-expanded={isExpanded}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-[10px] font-bold tracking-wider uppercase text-[#526B79] hover:text-[#123047] rounded-xl transition-colors"
+                  className="w-full flex items-center justify-between px-3 py-2 text-[10px] font-bold tracking-wider uppercase text-[#526B79] hover:text-[#123047] hover:bg-[#F5F8F7] rounded-lg transition-colors duration-150"
                 >
                   <span className="truncate">{groupLabel}</span>
-                  <span className="inline-flex items-center gap-1.5 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#DFEAE7] text-[9px] font-semibold text-[#526B79]">
-                      {group.items.length}
-                    </span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-[#526B79] transition-transform duration-200 ${
-                        isExpanded ? "rotate-0 text-[#087E78]" : "-rotate-90"
-                      }`}
-                    />
-                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ease-out ${
+                      isExpanded ? "rotate-0 text-[#087E78]" : "-rotate-90 text-[#526B79]"
+                    }`}
+                  />
                 </button>
 
-                {isExpanded && (
-                  <div className="space-y-0.5 px-1.5">
-                    {group.items.map(({ to, labelKey, label, description, icon: Icon }) => (
-                      <NavLink
-                        key={to}
-                        to={to}
-                        end={to === "/"}
-                        title={description}
-                        onClick={() => setMobileOpen(false)}
-                        className={({ isActive }) =>
-                          `group relative flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12.5px] transition-all duration-150 ${
-                            isActive
-                              ? "bg-white text-[#087E78] font-semibold shadow-2xs ring-1 ring-[#BFDCD5]"
-                              : "text-[#526B79] font-medium hover:bg-white/80 hover:text-[#123047]"
-                          }`
-                        }
-                      >
-                        {({ isActive }) => (
-                          <>
-                            {isActive && (
-                              <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#087E78]" />
-                            )}
-                            <Icon
-                              className={`w-4 h-4 shrink-0 transition-colors ${
-                                isActive ? "text-[#087E78]" : "text-[#526B79] group-hover:text-[#087E78]"
-                              }`}
-                            />
-                            <span className="truncate">{t(labelKey, label)}</span>
-                          </>
-                        )}
-                      </NavLink>
-                    ))}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="space-y-0.5 py-0.5 pl-1">
+                      {group.items.map(({ to, labelKey, label, description, icon: Icon }) => (
+                        <NavLink
+                          key={to}
+                          to={to}
+                          end={to === "/"}
+                          title={description}
+                          tabIndex={isExpanded ? 0 : -1}
+                          onClick={() => setMobileOpen(false)}
+                          className={({ isActive }) =>
+                            `group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors duration-150 ${
+                              isActive
+                                ? "bg-[#E7F4F1] text-[#087E78] font-semibold"
+                                : "text-[#526B79] font-medium hover:bg-[#F5F8F7] hover:text-[#123047]"
+                            }`
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <Icon
+                                className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
+                                  isActive ? "text-[#087E78]" : "text-[#526B79] group-hover:text-[#087E78]"
+                                }`}
+                              />
+                              <span className="truncate">{t(labelKey, label)}</span>
+                            </>
+                          )}
+                        </NavLink>
+                      ))}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
